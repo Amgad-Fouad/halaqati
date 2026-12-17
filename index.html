@@ -182,6 +182,9 @@ textarea.fld{min-height:90px;font-size:12px}
 .pl-body{width:100%;padding-top:14px;padding-bottom:24px}
 .pl-n{font-size:13px;color:var(--accent);font-weight:700}
 .pl-t{font-size:18px;margin:4px 0 14px;line-height:1.45}
+.pl-auto{display:flex;align-items:flex-start;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;cursor:pointer}
+.pl-auto input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+.pl-auto .s{font-size:13px;color:var(--muted)}
 .pl-ctl{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:8px}
 .pl-ctl button{background:var(--surface2);border-radius:12px;padding:12px 6px;font-size:14px;font-weight:600}
 .pl-ctl button.on{background:var(--done-soft);color:var(--done)}
@@ -292,7 +295,7 @@ textarea.fld{min-height:90px;font-size:12px}
     </div>
     <div class="s hint" style="margin-top:0">جوّه حلقاتي: بيعلّم الحلقة لوحده ويكمّل اللي بعدها. يوتيوب: بيشتغل والشاشة مقفولة، ومن غير إعلانات بالبريميوم.</div>
     <div class="tgl">
-      <div><div>انتقل للحلقة اللي بعدها لوحده</div><div class="s">لما الحلقة تخلص جوّه حلقاتي.</div></div>
+      <div><div>تشغيل مستمر</div><div class="s">لما الحلقة تخلص جوّه حلقاتي، يكمّل اللي بعدها لوحده.</div></div>
       <button class="sw" id="sw-autoNext" data-act="tg" data-k="autoNext" role="switch" aria-label="انتقل للحلقة اللي بعدها لوحده"></button>
     </div>
     <div class="tgl">
@@ -334,6 +337,7 @@ textarea.fld{min-height:90px;font-size:12px}
   <div class="wrap pl-body">
     <div class="pl-n" id="pl-n"></div>
     <h2 class="pl-t" id="pl-t"></h2>
+    <label class="pl-auto"><input type="checkbox" id="pl-auto" data-act="pl-auto"> <span><b>تشغيل مستمر</b><br><span class="s">لما الحلقة تخلص، يكمّل اللي بعدها لوحده. لو مش متعلّم، بيقف بعد الحلقة دي.</span></span></label>
     <div class="pl-ctl">
       <button data-act="pl-prev" id="pl-prev">السابقة</button>
       <button data-act="pl-mark" id="pl-mark">علّمها اتسمعت</button>
@@ -590,7 +594,8 @@ async function playInApp(i){
   updatePlayerMeta(); render();
   try { await loadYT(); } catch(e) { showPlErr(e.message); return; }
   const start = (p.pos || {})[v.id] > 5 ? Math.floor(p.pos[v.id]) : 0;
-  const ids = S.autoNext ? queueFrom(p, i) : [v.id];
+  const ids = queueFrom(p, i);
+  holdUntil = 0;
   if (YTP && YTP.loadPlaylist) YTP.loadPlaylist({ playlist:ids, index:0, startSeconds:start });
   else YTP = new YT.Player("yt", {
     playerVars:{ playsinline:1, autoplay:1, rel:0, origin:location.origin },
@@ -607,8 +612,11 @@ function syncFromPlayer(){
   if (cur && id === cur.id) return;
   const j = p.items.findIndex(x => x.id === id); if (j < 0) return;
   if (cur && playing.frac >= 0.8) markWatched(p, cur.id);
+  const ended = cur && playing.frac >= 0.8;
   playing.i = j; playing.frac = 0; p.current = id; save();
   cancelCountdown(); updatePlayerMeta(); render();
+  // Continuous play off: YouTube already moved on, so pause at the start of the next one.
+  if (ended && !S.autoNext){ holdUntil = Date.now() + 4000; try { YTP.pauseVideo(); } catch(e) {} holdBox(j); }
 }
 
 let tick = 0;
@@ -635,6 +643,7 @@ function onYTState(e){
   const st = e.data, PS = YT.PlayerState;
   if (st === PS.ENDED){ const p0 = plP(), v0 = plV(); if (p0 && v0) markWatched(p0, v0.id); }
   syncFromPlayer();
+  if (st === PS.PLAYING && Date.now() < holdUntil){ try { YTP.pauseVideo(); } catch(err) {} return; }
   if (st === PS.PLAYING){ hideTap(); cancelCountdown(); keepAwake(true); $("#pl-err").classList.remove("show"); }
   if (st === PS.BUFFERING) hideTap();
   // Loaded but not playing (iPhone blocked it): ask for one tap on the video.
@@ -664,14 +673,22 @@ function endBox(){
   const j = nextUnwatchedAfter(p, playing.i);
   const box = $("#pl-cd");
   if (j < 0){ $("#pl-cd-q").textContent = "خلّصت البلاي ليست كلها"; box.querySelector(".b").style.display = "none"; }
-  else { $("#pl-cd-q").textContent = `الحلقة خلصت. الجاية: الحلقة ${n(j + 1)}`; box.querySelector(".b").style.display = ""; box.dataset.j = j; }
+  else { $("#pl-cd-q").textContent = `الحلقة خلصت. الجاية: الحلقة ${n(j + 1)}`; box.querySelector(".b").style.display = ""; box.dataset.j = j; box.dataset.hold = ""; }
   box.classList.add("show");
+}
+let holdUntil = 0;
+function holdBox(j){
+  const box = $("#pl-cd");
+  $("#pl-cd-q").textContent = `الحلقة خلصت. الجاية: الحلقة ${n(j + 1)}`;
+  box.querySelector(".b").style.display = ""; box.dataset.j = j; box.dataset.hold = "1";
+  box.classList.add("show"); hideTap();
 }
 function startCountdown(){ endBox(); }
 function cancelCountdown(){ $("#pl-cd").classList.remove("show"); }
 
 function updatePlayerMeta(){
   const p = plP(), v = plV(); if (!p || !v) return;
+  $("#pl-auto").checked = !!S.autoNext;
   $("#pl-list").textContent = p.title;
   $("#pl-n").textContent = `الحلقة ${n(playing.i + 1)} من ${n(p.items.length)}`;
   $("#pl-t").textContent = v.t;
@@ -1018,7 +1035,13 @@ document.addEventListener("click", async e => {
     case "pl-prev": if (playing && playing.i > 0){ trackPos(); jumpTo(playing.i - 1); } break;
     case "pl-next": { const p = plP(); if (p && playing.i < p.items.length - 1){ trackPos(); jumpTo(playing.i + 1); } break; }
     case "pl-mark": { const p = plP(), v = plV(); if (p && v){ toggleWatched(v.id); updatePlayerMeta(); } break; }
-    case "pl-go": { const j = +$("#pl-cd").dataset.j; cancelCountdown(); playInApp(j); break; }
+    case "pl-go": {
+      const box = $("#pl-cd"), j = +box.dataset.j; cancelCountdown(); holdUntil = 0;
+      if (box.dataset.hold && playing && playing.i === j){ try { YTP.playVideo(); } catch(e) {} }
+      else jumpTo(j);
+      break;
+    }
+    case "pl-auto": S.autoNext = b.checked; save(); break;
     case "pl-stay": cancelCountdown(); break;
     case "pl-yt": { const i = playing.i; let t = 0; try { t = YTP.getCurrentTime(); } catch(e) {} closePlayer(); openYouTube(i, t); break; }
     case "toggle-app": S.openInApp = !S.openInApp; save(); b.classList.toggle("on", S.openInApp); b.setAttribute("aria-checked", S.openInApp); break;
