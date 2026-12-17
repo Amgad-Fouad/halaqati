@@ -57,6 +57,17 @@ header{
 .spin svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
+/* Playlist chips */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 10px;max-width:640px;margin:0 auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chips:empty{display:none}
+.chip{flex:none;max-width:190px;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;background:var(--surface2);font-size:14px;color:var(--text);white-space:nowrap}
+.chip .nm{overflow:hidden;text-overflow:ellipsis}
+.chip .pc{font-size:12px;color:var(--muted)}
+.chip.on{background:var(--accent);color:var(--accent-ink)}
+.chip.on .pc{color:var(--accent-ink);opacity:.8}
+.chip.add{background:transparent;border:1.5px dashed var(--line);color:var(--accent);font-weight:700}
+
 /* Progress + continue */
 .prog{margin:18px 0 12px}
 .prog .row{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:6px}
@@ -189,6 +200,7 @@ textarea.fld{min-height:90px;font-size:12px}
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
   </div>
+  <nav class="chips" id="chips" aria-label="البلاي ليستات"></nav>
 </header>
 
 <main class="wrap" id="main"></main>
@@ -477,8 +489,22 @@ function toggleWatched(id){
 const ICON_PLAY = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
 const ICON_CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
 
+function renderChips(){
+  const el = $("#chips");
+  if (!S.apiKey || !S.order.length){ el.innerHTML = ""; return; }
+  el.innerHTML = S.order.map(id => {
+    const p = S.playlists[id]; if (!p) return "";
+    const w = p.watched || {}; const tot = p.items.length;
+    const pct = tot ? Math.round(p.items.reduce((a, x) => a + (w[x.id] ? 1 : 0), 0) / tot * 100) : 0;
+    return `<button class="chip${id === S.activeId ? " on" : ""}" data-act="switch" data-id="${esc(id)}"><span class="nm">${esc(p.title)}</span><span class="pc">${n(pct)}٪</span></button>`;
+  }).join("") + `<button class="chip add" data-act="add">+ أضف</button>`;
+  const on = el.querySelector(".chip.on");
+  if (on) on.scrollIntoView({ inline:"nearest", block:"nearest" });
+}
+
 let firstRender = true;
 function render(){
+  renderChips();
   const p = active();
   $("#hdr-t").textContent = p ? p.title : "حلقاتي";
   $("#hdr-s").textContent = p ? p.channel : "";
