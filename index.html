@@ -308,7 +308,9 @@ function renderThemes(){
   }).join("");
 }
 
-function defaults(){ return { theme:"auto", apiKey:"", openInApp:true, askOnReturn:true, filter:"all", activeId:null, order:[], playlists:{}, ask:null }; }
+// Key is restricted to YouTube Data API + https://amgad-fouad.github.io/* only. Can be changed in settings.
+const DEFAULT_KEY = "AIzaSyB9at_HLMdYbBXTLTSMcXsKmtPRi3Kg4yY";
+function defaults(){ return { theme:"auto", apiKey:DEFAULT_KEY, openInApp:true, askOnReturn:true, filter:"all", activeId:null, order:[], playlists:{}, ask:null }; }
 function load(){
   try { const r = localStorage.getItem(LS); if (r) return Object.assign(defaults(), JSON.parse(r)); } catch(e) {}
   return defaults();
