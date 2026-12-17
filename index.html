@@ -175,6 +175,9 @@ textarea.fld{min-height:90px;font-size:12px}
 .awake{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--surface2);color:var(--muted);white-space:nowrap}
 .awake.on{background:var(--done-soft);color:var(--done)}
 .pl-vid{width:100%;max-width:900px;margin:0 auto;aspect-ratio:16/9;background:#000;flex:none}
+.pl-vid{position:relative}
+.pl-tap{display:none;position:absolute;inset-inline:12px;bottom:12px;background:var(--accent);color:var(--accent-ink);font-weight:700;text-align:center;padding:10px;border-radius:12px;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.pl-tap.show{display:block;animation:up .25s ease-out}
 .pl-vid iframe,#yt{width:100%;height:100%;display:block;border:0}
 .pl-body{width:100%;padding-top:14px;padding-bottom:24px}
 .pl-n{font-size:13px;color:var(--accent);font-weight:700}
@@ -327,7 +330,7 @@ textarea.fld{min-height:90px;font-size:12px}
     <div class="pl-h" id="pl-list"></div>
     <span class="awake" id="pl-awake"></span>
   </div>
-  <div class="pl-vid"><div id="yt"></div></div>
+  <div class="pl-vid"><div id="yt"></div><div class="pl-tap" id="pl-tap">دوس على الفيديو عشان الحلقة تكمّل ▶</div></div>
   <div class="wrap pl-body">
     <div class="pl-n" id="pl-n"></div>
     <h2 class="pl-t" id="pl-t"></h2>
@@ -338,7 +341,7 @@ textarea.fld{min-height:90px;font-size:12px}
     </div>
     <div class="pl-cd" id="pl-cd">
       <div class="q" id="pl-cd-q"></div>
-      <div class="b"><button class="btn" data-act="pl-go">شغّلها دلوقتي</button><button class="btn ghost" data-act="pl-stay">لأ، خليني هنا</button></div>
+      <div class="b"><button class="btn" data-act="pl-go">شغّل الجاية</button><button class="btn ghost" data-act="pl-stay">خليني هنا</button></div>
     </div>
     <div class="pl-err" id="pl-err"></div>
     <button class="btn ghost wide" data-act="pl-yt" style="margin-top:14px">افتح الحلقة في أبلكيشن يوتيوب</button>
@@ -568,32 +571,54 @@ function loadYT(){
 const plP = () => playing && S.playlists[playing.pl];
 const plV = () => { const p = plP(); return p && p.items[playing.i]; };
 
+// The whole queue goes to YouTube's own player as a playlist, so YouTube moves to the
+// next episode itself. On iPhone a video started by our code (not by a tap) is blocked,
+// but YouTube's own playlist advance keeps playing.
+function queueFrom(p, i){
+  const w = p.watched || {}, ids = [p.items[i].id];
+  for (let j = i + 1; j < p.items.length && ids.length < 150; j++) if (!w[p.items[j].id]) ids.push(p.items[j].id);
+  return ids;
+}
+
 async function playInApp(i){
   const p = active(); const v = p && p.items[i]; if (!v) return;
   p.current = v.id; S.ask = null; save();
-  playing = { pl:p.id, i };
-  cancelCountdown(); $("#pl-err").classList.remove("show");
+  playing = { pl:p.id, i, frac:0 };
+  cancelCountdown(); hideTap(); $("#pl-err").classList.remove("show");
   $("#pl").classList.add("open"); document.body.classList.add("locked");
   keepAwake(true);
   updatePlayerMeta(); render();
   try { await loadYT(); } catch(e) { showPlErr(e.message); return; }
   const start = (p.pos || {})[v.id] > 5 ? Math.floor(p.pos[v.id]) : 0;
-  if (YTP && YTP.loadVideoById) YTP.loadVideoById({ videoId:v.id, startSeconds:start });
+  const ids = S.autoNext ? queueFrom(p, i) : [v.id];
+  if (YTP && YTP.loadPlaylist) YTP.loadPlaylist({ playlist:ids, index:0, startSeconds:start });
   else YTP = new YT.Player("yt", {
     videoId:v.id,
-    playerVars:{ playsinline:1, autoplay:1, rel:0, start, origin:location.origin },
+    playerVars:{ playsinline:1, autoplay:1, rel:0, start, origin:location.origin, playlist:ids.slice(1).join(",") },
     events:{ onStateChange:onYTState, onError:onYTError }
   });
-  clearInterval(posTimer); posTimer = setInterval(trackPos, 5000);
+  clearInterval(posTimer); posTimer = setInterval(trackPos, 3000);
+}
+
+// Keep our screen in step with whatever episode YouTube is playing now.
+function syncFromPlayer(){
+  const p = plP(); if (!p || !YTP || !YTP.getVideoData) return;
+  const id = (YTP.getVideoData() || {}).video_id; if (!id) return;
+  const cur = p.items[playing.i];
+  if (cur && id === cur.id) return;
+  const j = p.items.findIndex(x => x.id === id); if (j < 0) return;
+  if (cur && playing.frac >= 0.8) markWatched(p, cur.id);
+  playing.i = j; playing.frac = 0; p.current = id; save();
+  cancelCountdown(); updatePlayerMeta(); render();
 }
 
 function trackPos(){
+  syncFromPlayer();
   const p = plP(), v = plV();
   if (!YTP || !YTP.getCurrentTime || !p || !v) return;
-  const vd = YTP.getVideoData && YTP.getVideoData();
-  if (vd && vd.video_id && vd.video_id !== v.id) return;
   const t = YTP.getCurrentTime(), d = YTP.getDuration();
   if (!d) return;
+  playing.frac = t / d;
   p.pos = p.pos || {};
   if (!(p.watched || {})[v.id] && t > 5) p.pos[v.id] = Math.floor(t);
   if (t / d >= 0.92) markWatched(p, v.id); else save();
@@ -604,35 +629,43 @@ function markWatched(p, id){
 }
 function nextUnwatchedAfter(p, i){ const w = p.watched || {}; for (let j = i + 1; j < p.items.length; j++) if (!w[p.items[j].id]) return j; return -1; }
 
+let tapTimer = null;
+function hideTap(){ clearTimeout(tapTimer); $("#pl-tap").classList.remove("show"); }
 function onYTState(e){
-  if (e.data === YT.PlayerState.PLAYING){ cancelCountdown(); keepAwake(true); $("#pl-err").classList.remove("show"); }
-  if (e.data === YT.PlayerState.ENDED){
+  const st = e.data, PS = YT.PlayerState;
+  syncFromPlayer();
+  if (st === PS.PLAYING){ hideTap(); cancelCountdown(); keepAwake(true); $("#pl-err").classList.remove("show"); }
+  if (st === PS.BUFFERING) hideTap();
+  // Loaded but not playing (iPhone blocked it): ask for one tap on the video.
+  if (st === -1 || st === PS.CUED){
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(() => { const s2 = YTP.getPlayerState(); if ((s2 === -1 || s2 === PS.CUED) && playing) $("#pl-tap").classList.add("show"); }, 2500);
+  }
+  if (st === PS.ENDED){
     const p = plP(), v = plV(); if (!p || !v) return;
     markWatched(p, v.id);
-    if (S.autoNext) startCountdown();
+    endBox();
   }
 }
 function onYTError(e){
   const c = e && e.data;
   showPlErr(c === 101 || c === 150 ? "صاحب القناة مانع تشغيل الحلقة دي برّه يوتيوب. افتحها في أبلكيشن يوتيوب من الزرار اللي تحت." : "الحلقة دي مش راضية تشتغل. جرّب تفتحها في أبلكيشن يوتيوب.");
+  // Skip a blocked episode inside a queue so the rest keeps going.
+  try { const pl = YTP.getPlaylist && YTP.getPlaylist(), k = YTP.getPlaylistIndex(); if (pl && k >= 0 && k < pl.length - 1) setTimeout(() => YTP.nextVideo(), 2500); } catch(err) {}
 }
 function showPlErr(m){ const el = $("#pl-err"); el.textContent = m; el.classList.add("show"); }
 
-function startCountdown(){
+// Shown when a video ends and YouTube has nothing queued after it.
+function endBox(){
   const p = plP(); if (!p) return;
   const j = nextUnwatchedAfter(p, playing.i);
   const box = $("#pl-cd");
-  if (j < 0){ $("#pl-cd-q").textContent = "خلّصت البلاي ليست كلها"; box.querySelector(".b").style.display = "none"; box.classList.add("show"); return; }
-  box.querySelector(".b").style.display = "";
-  let left = 6;
-  const tick = () => {
-    $("#pl-cd-q").textContent = `الحلقة ${n(j + 1)} هتشتغل بعد ${n(left)} ثواني`;
-    if (left-- <= 0){ cancelCountdown(); playInApp(j); }
-  };
-  box.dataset.j = j; box.classList.add("show"); tick();
-  clearInterval(cdTimer); cdTimer = setInterval(tick, 1000);
+  if (j < 0){ $("#pl-cd-q").textContent = "خلّصت البلاي ليست كلها"; box.querySelector(".b").style.display = "none"; }
+  else { $("#pl-cd-q").textContent = `الحلقة خلصت. الجاية: الحلقة ${n(j + 1)}`; box.querySelector(".b").style.display = ""; box.dataset.j = j; }
+  box.classList.add("show");
 }
-function cancelCountdown(){ clearInterval(cdTimer); cdTimer = null; $("#pl-cd").classList.remove("show"); }
+function startCountdown(){ endBox(); }
+function cancelCountdown(){ $("#pl-cd").classList.remove("show"); }
 
 function updatePlayerMeta(){
   const p = plP(), v = plV(); if (!p || !v) return;
@@ -645,10 +678,19 @@ function updatePlayerMeta(){
   $("#pl-next").disabled = playing.i >= p.items.length - 1;
 }
 
+function jumpTo(j){
+  const p = plP(); const id = p && p.items[j] && p.items[j].id;
+  try {
+    const q = YTP && YTP.getPlaylist && YTP.getPlaylist(), k = q ? q.indexOf(id) : -1;
+    if (k >= 0){ playing.frac = 0; YTP.playVideoAt(k); return; }
+  } catch(e) {}
+  playInApp(j);
+}
+
 function closePlayer(){
   trackPos();
   try { YTP && YTP.pauseVideo && YTP.pauseVideo(); } catch(e) {}
-  clearInterval(posTimer); cancelCountdown(); keepAwake(false);
+  clearInterval(posTimer); cancelCountdown(); hideTap(); keepAwake(false);
   $("#pl").classList.remove("open"); document.body.classList.remove("locked");
   playing = null; firstRender = true; render();
 }
@@ -970,8 +1012,8 @@ document.addEventListener("click", async e => {
     case "mode": S.playMode = b.dataset.m; save(); renderModeSeg(); break;
     case "tg": { const k = b.dataset.k; S[k] = !S[k]; save(); b.classList.toggle("on", S[k]); b.setAttribute("aria-checked", S[k]); break; }
     case "pl-close": closePlayer(); break;
-    case "pl-prev": if (playing && playing.i > 0){ trackPos(); playInApp(playing.i - 1); } break;
-    case "pl-next": { const p = plP(); if (p && playing.i < p.items.length - 1){ trackPos(); playInApp(playing.i + 1); } break; }
+    case "pl-prev": if (playing && playing.i > 0){ trackPos(); jumpTo(playing.i - 1); } break;
+    case "pl-next": { const p = plP(); if (p && playing.i < p.items.length - 1){ trackPos(); jumpTo(playing.i + 1); } break; }
     case "pl-mark": { const p = plP(), v = plV(); if (p && v){ toggleWatched(v.id); updatePlayerMeta(); } break; }
     case "pl-go": { const j = +$("#pl-cd").dataset.j; cancelCountdown(); playInApp(j); break; }
     case "pl-stay": cancelCountdown(); break;
