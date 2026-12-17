@@ -593,11 +593,10 @@ async function playInApp(i){
   const ids = S.autoNext ? queueFrom(p, i) : [v.id];
   if (YTP && YTP.loadPlaylist) YTP.loadPlaylist({ playlist:ids, index:0, startSeconds:start });
   else YTP = new YT.Player("yt", {
-    videoId:v.id,
-    playerVars:{ playsinline:1, autoplay:1, rel:0, start, origin:location.origin, playlist:ids.slice(1).join(",") },
-    events:{ onStateChange:onYTState, onError:onYTError }
+    playerVars:{ playsinline:1, autoplay:1, rel:0, origin:location.origin },
+    events:{ onReady:e => e.target.loadPlaylist({ playlist:ids, index:0, startSeconds:start }), onStateChange:onYTState, onError:onYTError }
   });
-  clearInterval(posTimer); posTimer = setInterval(trackPos, 3000);
+  clearInterval(posTimer); posTimer = setInterval(trackPos, 1000);
 }
 
 // Keep our screen in step with whatever episode YouTube is playing now.
@@ -612,6 +611,7 @@ function syncFromPlayer(){
   cancelCountdown(); updatePlayerMeta(); render();
 }
 
+let tick = 0;
 function trackPos(){
   syncFromPlayer();
   const p = plP(), v = plV();
@@ -621,7 +621,7 @@ function trackPos(){
   playing.frac = t / d;
   p.pos = p.pos || {};
   if (!(p.watched || {})[v.id] && t > 5) p.pos[v.id] = Math.floor(t);
-  if (t / d >= 0.92) markWatched(p, v.id); else save();
+  if (t / d >= 0.92) markWatched(p, v.id); else if (++tick % 5 === 0) save();
 }
 function markWatched(p, id){
   p.watched = p.watched || {};
@@ -633,6 +633,7 @@ let tapTimer = null;
 function hideTap(){ clearTimeout(tapTimer); $("#pl-tap").classList.remove("show"); }
 function onYTState(e){
   const st = e.data, PS = YT.PlayerState;
+  if (st === PS.ENDED){ const p0 = plP(), v0 = plV(); if (p0 && v0) markWatched(p0, v0.id); }
   syncFromPlayer();
   if (st === PS.PLAYING){ hideTap(); cancelCountdown(); keepAwake(true); $("#pl-err").classList.remove("show"); }
   if (st === PS.BUFFERING) hideTap();
@@ -641,7 +642,9 @@ function onYTState(e){
     clearTimeout(tapTimer);
     tapTimer = setTimeout(() => { const s2 = YTP.getPlayerState(); if ((s2 === -1 || s2 === PS.CUED) && playing) $("#pl-tap").classList.add("show"); }, 2500);
   }
+  // ENDED for the last video in the queue: nothing left for YouTube to play.
   if (st === PS.ENDED){
+    try { const q = YTP.getPlaylist(), k = YTP.getPlaylistIndex(); if (q && k < q.length - 1) return; } catch(err) {}
     const p = plP(), v = plV(); if (!p || !v) return;
     markWatched(p, v.id);
     endBox();
