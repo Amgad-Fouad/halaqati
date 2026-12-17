@@ -155,9 +155,11 @@ img[src=""]{visibility:hidden}
 .tgl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .tgl .s{font-size:13px;color:var(--muted)}
 .sw{position:relative;width:51px;height:31px;flex:none;border-radius:99px;background:var(--surface2);transition:.2s}
-.sw::after{content:"";position:absolute;top:2px;right:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}
+.sw::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}
 .sw.on{background:var(--done)}
-.sw.on::after{right:22px}
+.sw.on::after{inset-inline-start:22px}
+[dir="ltr"] .flip-ltr{transform:scaleX(-1)}
+.lang{font-weight:800;font-size:15px;color:var(--text)}
 textarea.fld{min-height:90px;font-size:12px}
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
 .th-b{border:2px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;background:var(--surface)}
@@ -222,18 +224,19 @@ textarea.fld{min-height:90px;font-size:12px}
 
 <header>
   <div class="wrap hdr">
-    <button class="switch" data-act="lists" aria-label="البلاي ليستات">
-      <span class="txt"><div class="t" id="hdr-t">حلقاتي</div><div class="s" id="hdr-s"></div></span>
+    <button class="switch" data-act="lists" data-i18n-al="aPlaylists">
+      <span class="txt"><div class="t" id="hdr-t"></div><div class="s" id="hdr-s"></div></span>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
     </button>
-    <button class="ibtn" id="btn-refresh" data-act="refresh" aria-label="حدّث الحلقات">
+    <button class="ibtn lang" data-act="lang" id="btn-lang" aria-label="ع / English">E</button>
+    <button class="ibtn" id="btn-refresh" data-act="refresh" data-i18n-al="refresh">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
     </button>
-    <button class="ibtn" data-act="settings" aria-label="الإعدادات">
+    <button class="ibtn" data-act="settings" data-i18n-al="settings">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
   </div>
-  <nav class="chips" id="chips" aria-label="البلاي ليستات"></nav>
+  <nav class="chips" id="chips" data-i18n-al="aPlaylists"></nav>
 </header>
 
 <main class="wrap" id="main"></main>
@@ -242,8 +245,8 @@ textarea.fld{min-height:90px;font-size:12px}
 <div class="ask" id="ask">
   <div class="q" id="ask-q"></div>
   <div class="b">
-    <button class="btn" data-act="ask-yes">أيوه، خلّصتها</button>
-    <button class="btn ghost" data-act="ask-no">لسه</button>
+    <button class="btn" data-act="ask-yes" data-i18n="yesDone"></button>
+    <button class="btn ghost" data-act="ask-no" data-i18n="notYet"></button>
   </div>
 </div>
 
@@ -252,7 +255,7 @@ textarea.fld{min-height:90px;font-size:12px}
   <div class="bd" data-act="close"></div>
   <div class="pn">
     <div class="grab"></div>
-    <div class="sh-h"><h3>البلاي ليستات بتاعتي</h3><button class="btn" data-act="add">+ أضف</button></div>
+    <div class="sh-h"><h3 data-i18n="myLists"></h3><button class="btn" data-act="add" data-i18n="add"></button></div>
     <ul class="lst" id="lists"></ul>
   </div>
 </div>
@@ -262,11 +265,11 @@ textarea.fld{min-height:90px;font-size:12px}
   <div class="bd" data-act="close"></div>
   <div class="pn">
     <div class="grab"></div>
-    <div class="sh-h"><h3>أضف قناة أو بلاي ليست</h3><button class="ibtn" data-act="close" aria-label="اقفل">✕</button></div>
+    <div class="sh-h"><h3 data-i18n="addTitle"></h3><button class="ibtn" data-act="close" data-i18n-al="close">✕</button></div>
     <form id="add-form">
-      <input class="fld" id="add-in" placeholder="youtube.com/@channel أو لينك البلاي ليست" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url">
-      <button class="btn wide" id="add-go" type="submit">دوّر</button>
-      <div class="hint">ينفع تحط لينك القناة، أو اسمها بعد @، أو لينك بلاي ليست معيّنة.</div>
+      <input class="fld" id="add-in" data-i18n-ph="addPh" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url">
+      <button class="btn wide" id="add-go" type="submit" data-i18n="search"></button>
+      <div class="hint" data-i18n="addHint"></div>
       <div class="err" id="add-err"></div>
     </form>
     <div id="add-res"></div>
@@ -278,48 +281,54 @@ textarea.fld{min-height:90px;font-size:12px}
   <div class="bd" data-act="close"></div>
   <div class="pn">
     <div class="grab"></div>
-    <div class="sh-h"><h3>الإعدادات</h3><button class="ibtn" data-act="close" aria-label="اقفل">✕</button></div>
+    <div class="sh-h"><h3 data-i18n="settings"></h3><button class="ibtn" data-act="close" data-i18n-al="close">✕</button></div>
 
-    <div class="sec">مفتاح YouTube API</div>
+    <div class="sec">اللغة · Language</div>
+    <div class="seg2" id="seg-lang">
+      <button data-act="set-lang" data-l="ar">عربي</button>
+      <button data-act="set-lang" data-l="en">English</button>
+    </div>
+
+    <div class="sec" data-i18n="keySec"></div>
     <input class="fld" id="set-key" placeholder="AIza..." autocomplete="off" autocapitalize="off" spellcheck="false">
-    <button class="btn wide" data-act="save-key">احفظ المفتاح</button>
+    <button class="btn wide" data-act="save-key" data-i18n="saveKey"></button>
 
-    <div class="sec">شكل الأبلكيشن</div>
+    <div class="sec" data-i18n="lookSec"></div>
     <div class="themes" id="themes"></div>
 
-    <div class="sec">التشغيل</div>
-    <div>مكان تشغيل الحلقة</div>
+    <div class="sec" data-i18n="playSec"></div>
+    <div data-i18n="playWhere"></div>
     <div class="seg2" id="seg-mode">
-      <button data-act="mode" data-m="inapp">جوّه حلقاتي</button>
-      <button data-act="mode" data-m="youtube">أبلكيشن يوتيوب</button>
+      <button data-act="mode" data-m="inapp" data-i18n="modeIn"></button>
+      <button data-act="mode" data-m="youtube" data-i18n="modeYt"></button>
     </div>
-    <div class="s hint" style="margin-top:0">جوّه حلقاتي: بيعلّم الحلقة لوحده ويكمّل اللي بعدها. يوتيوب: بيشتغل والشاشة مقفولة، ومن غير إعلانات بالبريميوم.</div>
+    <div class="s hint" style="margin-top:0" data-i18n="modeHint"></div>
     <div class="tgl">
-      <div><div>تشغيل مستمر</div><div class="s">لما الحلقة تخلص جوّه حلقاتي، يكمّل اللي بعدها لوحده.</div></div>
-      <button class="sw" id="sw-autoNext" data-act="tg" data-k="autoNext" role="switch" aria-label="انتقل للحلقة اللي بعدها لوحده"></button>
-    </div>
-    <div class="tgl">
-      <div><div>خلّي الشاشة منوّرة</div><div class="s">طول ما المشغّل مفتوح، الموبايل مش هيقفل الشاشة لوحده.</div></div>
-      <button class="sw" id="sw-keepAwake" data-act="tg" data-k="keepAwake" role="switch" aria-label="خلّي الشاشة منوّرة"></button>
+      <div><div data-i18n="cont"></div><div class="s" data-i18n="contHint"></div></div>
+      <button class="sw" id="sw-autoNext" data-act="tg" data-k="autoNext" role="switch" data-i18n-al="cont"></button>
     </div>
     <div class="tgl">
-      <div><div>افتح في أبلكيشن يوتيوب</div><div class="s">لما التشغيل في يوتيوب. لو قفلتها، الحلقة هتفتح في المتصفح.</div></div>
-      <button class="sw" id="sw-app" data-act="toggle-app" role="switch" aria-label="افتح في أبلكيشن يوتيوب"></button>
+      <div><div data-i18n="awake"></div><div class="s" data-i18n="awakeHint"></div></div>
+      <button class="sw" id="sw-keepAwake" data-act="tg" data-k="keepAwake" role="switch" data-i18n-al="awake"></button>
     </div>
     <div class="tgl">
-      <div><div>اسألني لما أرجع</div><div class="s">لما ترجع من يوتيوب، يسألك إذا كنت خلّصت الحلقة.</div></div>
-      <button class="sw" id="sw-ask" data-act="toggle-ask" role="switch" aria-label="اسألني لما أرجع"></button>
+      <div><div data-i18n="ytApp"></div><div class="s" data-i18n="ytAppHint"></div></div>
+      <button class="sw" id="sw-app" data-act="toggle-app" role="switch" data-i18n-al="ytApp"></button>
+    </div>
+    <div class="tgl">
+      <div><div data-i18n="askRet"></div><div class="s" data-i18n="askRetHint"></div></div>
+      <button class="sw" id="sw-ask" data-act="toggle-ask" role="switch" data-i18n-al="askRet"></button>
     </div>
 
-    <div class="sec">نسخة احتياطية للتقدّم</div>
-    <div class="hint" style="margin:0 0 8px">التقدّم محفوظ على الموبايل ده بس. انسخه واحتفظ بيه في Notes لو حبيت.</div>
+    <div class="sec" data-i18n="backupSec"></div>
+    <div class="hint" style="margin:0 0 8px" data-i18n="backupHint"></div>
     <div style="display:flex;gap:8px">
-      <button class="btn ghost" style="flex:1" data-act="export">انسخ النسخة</button>
-      <button class="btn ghost" style="flex:1" data-act="import-show">استرجع</button>
+      <button class="btn ghost" style="flex:1" data-act="export" data-i18n="copyBackup"></button>
+      <button class="btn ghost" style="flex:1" data-act="import-show" data-i18n="restore"></button>
     </div>
     <div id="imp" style="display:none;margin-top:10px">
-      <textarea class="fld" id="imp-txt" placeholder="الصق النسخة هنا"></textarea>
-      <button class="btn wide" data-act="import">استرجع التقدّم</button>
+      <textarea class="fld" id="imp-txt" data-i18n-ph="pastePh"></textarea>
+      <button class="btn wide" data-act="import" data-i18n="restoreProg"></button>
     </div>
   </div>
 </div>
@@ -327,28 +336,28 @@ textarea.fld{min-height:90px;font-size:12px}
 <!-- In-app player -->
 <div class="pl" id="pl">
   <div class="pl-top">
-    <button class="ibtn" data-act="pl-close" aria-label="رجوع">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+    <button class="ibtn" data-act="pl-close" data-i18n-al="back">
+      <svg class="flip-ltr" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
     </button>
     <div class="pl-h" id="pl-list"></div>
     <span class="awake" id="pl-awake"></span>
   </div>
-  <div class="pl-vid"><div id="yt"></div><div class="pl-tap" id="pl-tap">لو الحلقة واقفة، دوس على الفيديو ▶</div></div>
+  <div class="pl-vid"><div id="yt"></div><div class="pl-tap" id="pl-tap" data-i18n="tapHint"></div></div>
   <div class="wrap pl-body">
     <div class="pl-n" id="pl-n"></div>
     <h2 class="pl-t" id="pl-t"></h2>
-    <label class="pl-auto"><input type="checkbox" id="pl-auto" data-act="pl-auto"> <span><b>تشغيل مستمر</b><br><span class="s">لما الحلقة تخلص، يكمّل اللي بعدها لوحده. لو مش متعلّم، بيقف بعد الحلقة دي.</span></span></label>
+    <label class="pl-auto"><input type="checkbox" id="pl-auto" data-act="pl-auto"> <span data-i18n-html="contLabel"></span></label>
     <div class="pl-ctl">
-      <button data-act="pl-prev" id="pl-prev">السابقة</button>
-      <button data-act="pl-mark" id="pl-mark">علّمها اتسمعت</button>
-      <button data-act="pl-next" id="pl-next">اللي بعدها</button>
+      <button data-act="pl-prev" id="pl-prev" data-i18n="prev"></button>
+      <button data-act="pl-mark" id="pl-mark"></button>
+      <button data-act="pl-next" id="pl-next" data-i18n="next"></button>
     </div>
     <div class="pl-cd" id="pl-cd">
       <div class="q" id="pl-cd-q"></div>
-      <div class="b"><button class="btn" data-act="pl-go">شغّل الجاية</button><button class="btn ghost" data-act="pl-stay">خليني هنا</button></div>
+      <div class="b"><button class="btn" data-act="pl-go" data-i18n="playNext"></button><button class="btn ghost" data-act="pl-stay" data-i18n="stay"></button></div>
     </div>
     <div class="pl-err" id="pl-err"></div>
-    <button class="btn ghost wide" data-act="pl-yt" style="margin-top:14px">افتح الحلقة في أبلكيشن يوتيوب</button>
+    <button class="btn ghost wide" data-act="pl-yt" style="margin-top:14px" data-i18n="openYt"></button>
   </div>
 </div>
 
@@ -360,23 +369,20 @@ const LS = "halaqati.v1";
 const STALE_MS = 6 * 3600 * 1000;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-const nf = new Intl.NumberFormat("ar-EG");
-const n = x => nf.format(x);
-const fmtDate = d => { try { return new Date(d).toLocaleDateString("ar-EG", { year:"numeric", month:"short", day:"numeric" }); } catch(e) { return ""; } };
 const thumb = id => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 
 const THEMES = {
-  auto:   { name:"تلقائي" },
-  navy:   { name:"كحلي ودهبي", dark:1, bg:"#0b1326", surface:"#121c35", surface2:"#1b2746", text:"#eef2fa", muted:"#93a0bd", line:"#233256", accent:"#e2b54f", ink:"#1a1406", soft:"#1d2b50", done:"#5ad19a", doneSoft:"#123128", danger:"#f87171" },
-  navyBlue:{ name:"كحلي وأزرق", dark:1, bg:"#0a1530", surface:"#101e40", surface2:"#18295a", text:"#eaf0ff", muted:"#8fa2cf", line:"#20346a", accent:"#4f8cff", ink:"#ffffff", soft:"#15295a", done:"#4ade80", doneSoft:"#10301f", danger:"#f87171" },
-  midnight:{ name:"أزرق ليلي", dark:1, bg:"#060b16", surface:"#0d1526", surface2:"#152036", text:"#e5ecf7", muted:"#8494b0", line:"#1b2840", accent:"#38bdf8", ink:"#04121c", soft:"#0b2236", done:"#34d399", doneSoft:"#0b2a22", danger:"#f87171" },
-  ocean:  { name:"أزرق بحري", dark:1, bg:"#071c26", surface:"#0d2733", surface2:"#143443", text:"#e4f4f8", muted:"#86aab6", line:"#1b4050", accent:"#2bc0d6", ink:"#031419", soft:"#0f3542", done:"#6ee7a8", doneSoft:"#0e3326", danger:"#fb7185" },
-  sky:    { name:"أزرق فاتح", bg:"#f2f6fc", surface:"#ffffff", surface2:"#e4ecf7", text:"#0f1b2d", muted:"#5a6b85", line:"#d6e0ee", accent:"#1d5fd1", ink:"#ffffff", soft:"#e6efff", done:"#15803d", doneSoft:"#e3f3e8", danger:"#b91c1c" },
-  royal:  { name:"كحلي فاتح", bg:"#f4f5fa", surface:"#ffffff", surface2:"#e7e9f3", text:"#121733", muted:"#5d6383", line:"#dadeec", accent:"#1e2a78", ink:"#ffffff", soft:"#e8ebfa", done:"#15803d", doneSoft:"#e3f3e8", danger:"#b91c1c" },
-  olive:  { name:"زيتوني", bg:"#f5f5ee", surface:"#ffffff", surface2:"#e9eadd", text:"#1c1f14", muted:"#646a55", line:"#dfe1d0", accent:"#4d7c0f", ink:"#ffffff", soft:"#eef4e0", done:"#0f766e", doneSoft:"#e0f2ef", danger:"#b91c1c" },
-  plum:   { name:"بنفسجي", dark:1, bg:"#171021", surface:"#21172e", surface2:"#2c1f3d", text:"#f1eaf8", muted:"#a597b8", line:"#382a4c", accent:"#b98cf2", ink:"#1a0f27", soft:"#2f2145", done:"#4ade80", doneSoft:"#14291c", danger:"#f87171" },
-  rose:   { name:"وردي", bg:"#fbf4f5", surface:"#ffffff", surface2:"#f3e5e8", text:"#2a1519", muted:"#7a5f65", line:"#ecd9dd", accent:"#be185d", ink:"#ffffff", soft:"#fde7ef", done:"#15803d", doneSoft:"#e3f3e8", danger:"#b91c1c" },
-  mono:   { name:"أبيض وأسود", bg:"#ffffff", surface:"#ffffff", surface2:"#f0f0f0", text:"#111111", muted:"#666666", line:"#e2e2e2", accent:"#111111", ink:"#ffffff", soft:"#f2f2f2", done:"#111111", doneSoft:"#f0f0f0", danger:"#b91c1c" },
+  auto:   { name:["تلقائي","Auto"] },
+  navy:   { name:["كحلي ودهبي","Navy & gold"], dark:1, bg:"#0b1326", surface:"#121c35", surface2:"#1b2746", text:"#eef2fa", muted:"#93a0bd", line:"#233256", accent:"#e2b54f", ink:"#1a1406", soft:"#1d2b50", done:"#5ad19a", doneSoft:"#123128", danger:"#f87171" },
+  navyBlue:{ name:["كحلي وأزرق","Navy & blue"], dark:1, bg:"#0a1530", surface:"#101e40", surface2:"#18295a", text:"#eaf0ff", muted:"#8fa2cf", line:"#20346a", accent:"#4f8cff", ink:"#ffffff", soft:"#15295a", done:"#4ade80", doneSoft:"#10301f", danger:"#f87171" },
+  midnight:{ name:["أزرق ليلي","Midnight blue"], dark:1, bg:"#060b16", surface:"#0d1526", surface2:"#152036", text:"#e5ecf7", muted:"#8494b0", line:"#1b2840", accent:"#38bdf8", ink:"#04121c", soft:"#0b2236", done:"#34d399", doneSoft:"#0b2a22", danger:"#f87171" },
+  ocean:  { name:["أزرق بحري","Ocean blue"], dark:1, bg:"#071c26", surface:"#0d2733", surface2:"#143443", text:"#e4f4f8", muted:"#86aab6", line:"#1b4050", accent:"#2bc0d6", ink:"#031419", soft:"#0f3542", done:"#6ee7a8", doneSoft:"#0e3326", danger:"#fb7185" },
+  sky:    { name:["أزرق فاتح","Sky blue"], bg:"#f2f6fc", surface:"#ffffff", surface2:"#e4ecf7", text:"#0f1b2d", muted:"#5a6b85", line:"#d6e0ee", accent:"#1d5fd1", ink:"#ffffff", soft:"#e6efff", done:"#15803d", doneSoft:"#e3f3e8", danger:"#b91c1c" },
+  royal:  { name:["كحلي فاتح","Light navy"], bg:"#f4f5fa", surface:"#ffffff", surface2:"#e7e9f3", text:"#121733", muted:"#5d6383", line:"#dadeec", accent:"#1e2a78", ink:"#ffffff", soft:"#e8ebfa", done:"#15803d", doneSoft:"#e3f3e8", danger:"#b91c1c" },
+  olive:  { name:["زيتوني","Olive"], bg:"#f5f5ee", surface:"#ffffff", surface2:"#e9eadd", text:"#1c1f14", muted:"#646a55", line:"#dfe1d0", accent:"#4d7c0f", ink:"#ffffff", soft:"#eef4e0", done:"#0f766e", doneSoft:"#e0f2ef", danger:"#b91c1c" },
+  plum:   { name:["بنفسجي","Plum"], dark:1, bg:"#171021", surface:"#21172e", surface2:"#2c1f3d", text:"#f1eaf8", muted:"#a597b8", line:"#382a4c", accent:"#b98cf2", ink:"#1a0f27", soft:"#2f2145", done:"#4ade80", doneSoft:"#14291c", danger:"#f87171" },
+  rose:   { name:["وردي","Rose"], bg:"#fbf4f5", surface:"#ffffff", surface2:"#f3e5e8", text:"#2a1519", muted:"#7a5f65", line:"#ecd9dd", accent:"#be185d", ink:"#ffffff", soft:"#fde7ef", done:"#15803d", doneSoft:"#e3f3e8", danger:"#b91c1c" },
+  mono:   { name:["أبيض وأسود","Black & white"], bg:"#ffffff", surface:"#ffffff", surface2:"#f0f0f0", text:"#111111", muted:"#666666", line:"#e2e2e2", accent:"#111111", ink:"#ffffff", soft:"#f2f2f2", done:"#111111", doneSoft:"#f0f0f0", danger:"#b91c1c" },
 };
 const VARMAP = { bg:"--bg", surface:"--surface", surface2:"--surface2", text:"--text", muted:"--muted", line:"--line", accent:"--accent", ink:"--accent-ink", soft:"--accent-soft", done:"--done", doneSoft:"--done-soft", danger:"--danger" };
 function applyTheme(key){
@@ -391,19 +397,19 @@ function renderThemes(){
   $("#themes").innerHTML = Object.entries(THEMES).map(([k, t]) => {
     const bg = t.bg || (autoDark ? "#14110f" : "#faf7f2"), sf = t.surface || (autoDark ? "#1e1a17" : "#fff"), ac = t.accent || (autoDark ? "#fb7a35" : "#c2410c"), tx = t.text || (autoDark ? "#f3ede6" : "#1d1915");
     return `<button class="th-b${(S.theme || "auto") === k ? " on" : ""}" data-act="theme" data-k="${k}">
-      <span class="th-sw" style="background:${bg}"><b style="background:${tx}"></b><u style="background:${tx}"></u><i style="background:${ac};box-shadow:0 0 0 4px ${sf}"></i></span>${esc(t.name)}</button>`;
+      <span class="th-sw" style="background:${bg}"><b style="background:${tx}"></b><u style="background:${tx}"></u><i style="background:${ac};box-shadow:0 0 0 4px ${sf}"></i></span>${esc(t.name[S.lang === "en" ? 1 : 0])}</button>`;
   }).join("");
 }
 
 // Key is restricted to YouTube Data API + https://amgad-fouad.github.io/* only. Can be changed in settings.
 const DEFAULT_KEY = "AIzaSyB9at_HLMdYbBXTLTSMcXsKmtPRi3Kg4yY";
-function defaults(){ return { playMode:"inapp", autoNext:true, keepAwake:true, theme:"auto", apiKey:DEFAULT_KEY, openInApp:true, askOnReturn:true, filter:"all", activeId:null, order:[], playlists:{}, ask:null }; }
+function defaults(){ return { lang:"ar", playMode:"inapp", autoNext:true, keepAwake:true, theme:"auto", apiKey:DEFAULT_KEY, openInApp:true, askOnReturn:true, filter:"all", activeId:null, order:[], playlists:{}, ask:null }; }
 function load(){
   try { const r = localStorage.getItem(LS); if (r) return Object.assign(defaults(), JSON.parse(r)); } catch(e) {}
   return defaults();
 }
 let S = load();
-function save(){ try { localStorage.setItem(LS, JSON.stringify(S)); } catch(e) { toast("مقدرتش أحفظ على الموبايل."); } }
+function save(){ try { localStorage.setItem(LS, JSON.stringify(S)); } catch(e) { toast(t("saveFail")); } }
 
 let toastT;
 function toast(msg, ms = 2600){
@@ -411,14 +417,33 @@ function toast(msg, ms = 2600){
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms);
 }
 
+/* ---------------- Language ---------------- */
+const I18N = { ar:{"app": "حلقاتي", "aPlaylists": "الـPlaylists", "refresh": "حدّث الحلقات", "settings": "الإعدادات", "yesDone": "أيوه، خلّصتها", "notYet": "لسه", "myLists": "الـPlaylists بتاعتي", "add": "+ أضف", "addTitle": "أضف قناة أو Playlist", "addPh": "youtube.com/@channel أو لينك الـPlaylist", "search": "دوّر", "addHint": "ينفع تحط لينك القناة، أو اسمها بعد @، أو لينك Playlist معيّنة.", "close": "اقفل", "keySec": "مفتاح YouTube API", "saveKey": "احفظ المفتاح", "lookSec": "شكل الأبلكيشن", "playSec": "التشغيل", "playWhere": "مكان تشغيل الحلقة", "modeIn": "جوّه حلقاتي", "modeYt": "أبلكيشن يوتيوب", "modeHint": "جوّه حلقاتي: بيعلّم الحلقة لوحده ويكمّل اللي بعدها. يوتيوب: بيشتغل والشاشة مقفولة، ومن غير إعلانات بالبريميوم.", "cont": "تشغيل مستمر", "contHint": "لما الحلقة تخلص جوّه حلقاتي، يكمّل اللي بعدها لوحده.", "awake": "خلّي الشاشة منوّرة", "awakeHint": "طول ما المشغّل مفتوح، الموبايل مش هيقفل الشاشة لوحده.", "ytApp": "افتح في أبلكيشن يوتيوب", "ytAppHint": "لما التشغيل في يوتيوب. لو قفلتها، الحلقة هتفتح في المتصفح.", "askRet": "اسألني لما أرجع", "askRetHint": "لما ترجع من يوتيوب، يسألك إذا كنت خلّصت الحلقة.", "backupSec": "نسخة احتياطية للتقدّم", "backupHint": "التقدّم محفوظ على الموبايل ده بس. انسخه واحتفظ بيه في Notes لو حبيت.", "copyBackup": "انسخ النسخة", "restore": "استرجع", "pastePh": "الصق النسخة هنا", "restoreProg": "استرجع التقدّم", "back": "رجوع", "tapHint": "لو الحلقة واقفة، دوس على الفيديو ▶", "contLabel": "<b>تشغيل مستمر</b><br><span class=\"s\">لما الحلقة تخلص، يكمّل اللي بعدها لوحده. لو مش متعلّم، بيقف بعد الحلقة دي.</span>", "prev": "السابقة", "next": "اللي بعدها", "markIt": "علّمها اتسمعت", "marked": "✓ اتسمعت", "playNext": "شغّل الجاية", "stay": "خليني هنا", "openYt": "افتح الحلقة في أبلكيشن يوتيوب", "saveFail": "مقدرتش أحفظ على الموبايل.", "noKey": "حط مفتاح الـAPI الأول من الإعدادات.", "offline": "مفيش إنترنت، أو الاتصال وقع.", "errRef": "المفتاح مقفول على موقع تاني. راجع الـWebsite restrictions في Google Cloud.", "errKey": "مفتاح الـAPI مش صحيح. راجعه من الإعدادات.", "errQuota": "الحصة اليومية بتاعة المفتاح خلصت. جرّب تاني بكرة.", "errApi": "YouTube Data API v3 مش متفعّل في المشروع بتاعك على Google Cloud.", "errPl": "الـPlaylist دي مش موجودة أو مش عامة.", "errYt": "حصلت مشكلة في الاتصال بيوتيوب.", "noChannel": "ملقتش القناة دي. جرّب تحط لينك القناة كامل.", "newEps": "نزلت {n} حلقة جديدة", "upToDate": "كله محدّث", "ytNotOpen": "لو يوتيوب ما فتحش، اقفل «افتح في أبلكيشن يوتيوب» من الإعدادات.", "ytLoadFail": "مقدرتش أحمّل مشغّل يوتيوب. اتأكد من النت.", "embedBlocked": "صاحب القناة مانع تشغيل الحلقة دي برّه يوتيوب. افتحها في أبلكيشن يوتيوب من الزرار اللي تحت.", "playFail": "الحلقة دي مش راضية تشتغل. جرّب تفتحها في أبلكيشن يوتيوب.", "allDone": "خلّصت الـPlaylist كلها", "endedNext": "الحلقة خلصت. الجاية: الحلقة {n}", "epOf": "الحلقة {i} من {t}", "awakeOn": "☀ الشاشة منوّرة", "awakeOff": "الشاشة ممكن تقفل", "pct": "{n}٪", "firstTitle": "ضيف أول Playlist", "firstText": "حط لينك القناة، وتختار منها الـPlaylist اللي عايز تتابعها.", "addBtn": "+ أضف قناة أو Playlist", "heard": "سمعت <b>{d}</b> من {t}", "empty": "الـPlaylist دي فاضية.", "contHere": "كمّل من هنا", "nextEp": "الحلقة الجاية", "resumeAt": " · كمّل من {t}", "fAll": "الكل", "fLeft": "الباقي ({n})", "fDone": "سمعتها ({n})", "youHere": "انت هنا · ", "stoppedAt": "وقفت عند {t} · ", "unmark": "الغي علامة اتسمعت", "markAria": "علّم إنها اتسمعت", "noneMarked": "لسه ما علّمتش على حلقات.", "noneLeft": "مفيش حلقات باقية.", "welcome": "أهلاً بيك في حلقاتي", "needKey": "أول حاجة محتاج مفتاح YouTube API، وده ببلاش.", "k1": "افتح console.cloud.google.com واعمل مشروع جديد.", "k2": "فعّل <b>YouTube Data API v3</b> من الـLibrary.", "k3": "من Credentials اعمل <b>API key</b> وانسخه.", "saveCont": "احفظ وكمّل", "askQ": "خلّصت الحلقة {n}؟ {t}", "noLists": "لسه مفيش Playlists.", "ofN": "{d} من {t}", "del": "احذف", "sure": "متأكد؟", "typeLink": "اكتب لينك القناة أو الـPlaylist.", "searching": "بدوّر...", "fetching": "بجيب الحلقات...", "added": "اتضافت", "channel": "القناة", "nPl": "{n} Playlist", "pickPl": "اختار الـPlaylist", "nEps": "{n} حلقة", "have": " · عندك", "allVids": "كل فيديوهات القناة", "allVidsOf": "كل فيديوهات {c}", "sorted": "مرتبة من القديم للجديد", "noPub": "القناة دي مفيهاش Playlists عامة.", "pasteKey": "الصق المفتاح الأول.", "copied": "اتنسخت. الصقها في Notes.", "copyBox": "انسخ النص من الخانة.", "badBackup": "النص ده مش نسخة صحيحة.", "restored": "رجّعت التقدّم", "testingKey": "بجرّب المفتاح...", "keyOk": "المفتاح شغال", "markedToast": "علّمتها"}, en:{"app": "Halaqati", "aPlaylists": "Playlists", "refresh": "Refresh episodes", "settings": "Settings", "yesDone": "Yes, finished", "notYet": "Not yet", "myLists": "My playlists", "add": "+ Add", "addTitle": "Add a channel or playlist", "addPh": "youtube.com/@channel or a playlist link", "search": "Search", "addHint": "Paste a channel link, its @handle, or a playlist link.", "close": "Close", "keySec": "YouTube API key", "saveKey": "Save key", "lookSec": "Appearance", "playSec": "Playback", "playWhere": "Where episodes play", "modeIn": "Inside Halaqati", "modeYt": "YouTube app", "modeHint": "Inside Halaqati: marks episodes and plays the next one by itself. YouTube: keeps playing with the screen locked, ad-free with Premium.", "cont": "Continuous play", "contHint": "When an episode ends inside Halaqati, the next one plays by itself.", "awake": "Keep screen on", "awakeHint": "While the player is open, the phone won't lock the screen by itself.", "ytApp": "Open in the YouTube app", "ytAppHint": "When playing in YouTube. If off, episodes open in the browser.", "askRet": "Ask me when I come back", "askRetHint": "When you come back from YouTube, it asks if you finished the episode.", "backupSec": "Progress backup", "backupHint": "Progress is saved on this phone only. Copy it and keep it in Notes if you like.", "copyBackup": "Copy backup", "restore": "Restore", "pastePh": "Paste the backup here", "restoreProg": "Restore progress", "back": "Back", "tapHint": "If the episode is stuck, tap the video ▶", "contLabel": "<b>Continuous play</b><br><span class=\"s\">When an episode ends, the next one plays by itself. If unticked, it stops after this episode.</span>", "prev": "Previous", "next": "Next", "markIt": "Mark as done", "marked": "✓ Done", "playNext": "Play next", "stay": "Stay here", "openYt": "Open this episode in the YouTube app", "saveFail": "Couldn't save on this phone.", "noKey": "Add your API key in Settings first.", "offline": "No internet, or the connection dropped.", "errRef": "The key is restricted to another website. Check Website restrictions in Google Cloud.", "errKey": "The API key isn't valid. Check it in Settings.", "errQuota": "The key's daily quota is used up. Try again tomorrow.", "errApi": "YouTube Data API v3 isn't enabled in your Google Cloud project.", "errPl": "This playlist doesn't exist or isn't public.", "errYt": "Something went wrong talking to YouTube.", "noChannel": "Couldn't find that channel. Try the full channel link.", "newEps": "{n} new episodes", "upToDate": "All up to date", "ytNotOpen": "If YouTube didn't open, turn off \"Open in the YouTube app\" in Settings.", "ytLoadFail": "Couldn't load the YouTube player. Check your connection.", "embedBlocked": "The channel blocks this episode outside YouTube. Open it in the YouTube app with the button below.", "playFail": "This episode won't play. Try opening it in the YouTube app.", "allDone": "You finished the whole playlist", "endedNext": "Episode finished. Next: episode {n}", "epOf": "Episode {i} of {t}", "awakeOn": "☀ Screen stays on", "awakeOff": "Screen may lock", "pct": "{n}%", "firstTitle": "Add your first playlist", "firstText": "Paste a channel link, then pick the playlist you want to follow.", "addBtn": "+ Add a channel or playlist", "heard": "Watched <b>{d}</b> of {t}", "empty": "This playlist is empty.", "contHere": "Continue here", "nextEp": "Next episode", "resumeAt": " · resume at {t}", "fAll": "All", "fLeft": "Left ({n})", "fDone": "Watched ({n})", "youHere": "You're here · ", "stoppedAt": "Stopped at {t} · ", "unmark": "Unmark", "markAria": "Mark as watched", "noneMarked": "No episodes marked yet.", "noneLeft": "No episodes left.", "welcome": "Welcome to Halaqati", "needKey": "First you need a YouTube API key. It's free.", "k1": "Open console.cloud.google.com and create a project.", "k2": "Enable <b>YouTube Data API v3</b> from the Library.", "k3": "In Credentials, create an <b>API key</b> and copy it.", "saveCont": "Save and continue", "askQ": "Did you finish episode {n}? {t}", "noLists": "No playlists yet.", "ofN": "{d} of {t}", "del": "Delete", "sure": "Sure?", "typeLink": "Enter a channel or playlist link.", "searching": "Searching...", "fetching": "Loading episodes...", "added": "Added", "channel": "Channel", "nPl": "{n} playlists", "pickPl": "Pick a playlist", "nEps": "{n} episodes", "have": " · added", "allVids": "All channel videos", "allVidsOf": "All videos · {c}", "sorted": "Oldest to newest", "noPub": "This channel has no public playlists.", "pasteKey": "Paste the key first.", "copied": "Copied. Paste it in Notes.", "copyBox": "Copy the text from the box.", "badBackup": "That text isn't a valid backup.", "restored": "Progress restored", "testingKey": "Checking key...", "keyOk": "Key works", "markedToast": "Marked"} };
+const t = (k, v) => { let s = (I18N[S.lang] || I18N.ar)[k] ?? I18N.ar[k] ?? k; if (v) for (const [a, b] of Object.entries(v)) s = s.split("{" + a + "}").join(b); return s; };
+const loc = () => S.lang === "en" ? "en-US" : "ar-EG";
+let nf = null, nfLang = null;
+const n = x => { if (nfLang !== S.lang){ nf = new Intl.NumberFormat(loc()); nfLang = S.lang; } return nf.format(x); };
+const fmtDate = d => { try { return new Date(d).toLocaleDateString(loc(), { year:"numeric", month:"short", day:"numeric" }); } catch(e) { return ""; } };
+function applyLang(){
+  const r = document.documentElement;
+  r.lang = S.lang === "en" ? "en" : "ar"; r.dir = S.lang === "en" ? "ltr" : "rtl";
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-html]").forEach(el => el.innerHTML = t(el.dataset.i18nHtml));
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => el.placeholder = t(el.dataset.i18nPh));
+  document.querySelectorAll("[data-i18n-al]").forEach(el => el.setAttribute("aria-label", t(el.dataset.i18nAl)));
+  $("#btn-lang").textContent = S.lang === "en" ? "ع" : "E";
+  document.querySelectorAll("#seg-lang button").forEach(b => b.classList.toggle("on", b.dataset.l === (S.lang || "ar")));
+  document.title = t("app");
+}
+
 /* ---------------- YouTube API ---------------- */
 async function yt(path, params){
-  if (!S.apiKey) throw new Error("حط مفتاح الـAPI الأول من الإعدادات.");
+  if (!S.apiKey) throw new Error(t("noKey"));
   const u = new URL("https://www.googleapis.com/youtube/v3/" + path);
   for (const [k, v] of Object.entries(params)) if (v != null && v !== "") u.searchParams.set(k, v);
   u.searchParams.set("key", S.apiKey);
   let r;
-  try { r = await fetch(u); } catch(e) { throw new Error("مفيش إنترنت، أو الاتصال وقع."); }
+  try { r = await fetch(u); } catch(e) { throw new Error(t("offline")); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(apiMsg(j));
   return j;
@@ -427,18 +452,18 @@ function apiMsg(j){
   const e = j && j.error || {};
   const reason = (e.errors && e.errors[0] && e.errors[0].reason) || "";
   const detail = JSON.stringify(e.details || "") + " " + (e.message || "");
-  if (/REFERRER|referer/i.test(detail) || reason === "ipRefererBlocked") return "المفتاح مقفول على موقع تاني. راجع الـWebsite restrictions في Google Cloud.";
-  if (/API_KEY_INVALID|API key not valid/i.test(detail) || reason === "keyInvalid") return "مفتاح الـAPI مش صحيح. راجعه من الإعدادات.";
-  if (/quota/i.test(reason)) return "الحصة اليومية بتاعة المفتاح خلصت. جرّب تاني بكرة.";
-  if (reason === "accessNotConfigured" || /SERVICE_DISABLED|has not been used/i.test(detail)) return "YouTube Data API v3 مش متفعّل في المشروع بتاعك على Google Cloud.";
-  if (reason === "playlistNotFound") return "البلاي ليست دي مش موجودة أو مش عامة.";
-  return e.message || "حصلت مشكلة في الاتصال بيوتيوب.";
+  if (/REFERRER|referer/i.test(detail) || reason === "ipRefererBlocked") return t("errRef");
+  if (/API_KEY_INVALID|API key not valid/i.test(detail) || reason === "keyInvalid") return t("errKey");
+  if (/quota/i.test(reason)) return t("errQuota");
+  if (reason === "accessNotConfigured" || /SERVICE_DISABLED|has not been used/i.test(detail)) return t("errApi");
+  if (reason === "playlistNotFound") return t("errPl");
+  return e.message || t("errYt");
 }
 
 async function fetchPlaylist(id){
   const info = await yt("playlists", { part:"snippet", id });
   const p = info.items && info.items[0];
-  if (!p) throw new Error("البلاي ليست دي مش موجودة أو مش عامة.");
+  if (!p) throw new Error(t("errPl"));
   const items = []; let token = "", pages = 0;
   do {
     const j = await yt("playlistItems", { part:"snippet,contentDetails", playlistId:id, maxResults:50, pageToken:token });
@@ -487,7 +512,7 @@ async function resolveChannel(q){
     const cid = s.items && s.items[0] && s.items[0].snippet.channelId;
     if (cid){ const c = await yt("channels", { part, id:cid }); if (c.items && c.items.length) return c.items[0]; }
   }
-  throw new Error("ملقتش القناة دي. جرّب تحط لينك القناة كامل.");
+  throw new Error(t("noChannel"));
 }
 
 async function channelPlaylists(cid){
@@ -533,8 +558,8 @@ async function refresh(silent){
     if (keepTitle) p.title = keepTitle;
     save(); render();
     const added = p.items.length - before;
-    if (!silent) toast(added > 0 ? `نزلت ${n(added)} حلقة جديدة` : "كله محدّث");
-    else if (added > 0) toast(`نزلت ${n(added)} حلقة جديدة`);
+    if (!silent) toast(added > 0 ? t("newEps", { n:n(added) }) : t("upToDate"));
+    else if (added > 0) toast(t("newEps", { n:n(added) }));
   } catch(e) { if (!silent) toast(e.message, 4000); }
   finally { refreshing = false; $("#btn-refresh").classList.remove("spin"); }
 }
@@ -550,7 +575,7 @@ function openYouTube(i, at){
   const qs = `watch?v=${v.id}&list=${encodeURIComponent(p.id)}` + (at ? `&t=${Math.floor(at)}s` : "");
   if (S.openInApp){
     location.href = "youtube://www.youtube.com/" + qs;
-    setTimeout(() => { if (!document.hidden) toast("لو يوتيوب ما فتحش، اقفل «افتح في أبلكيشن يوتيوب» من الإعدادات.", 4500); }, 2500);
+    setTimeout(() => { if (!document.hidden) toast(t("ytNotOpen"), 4500); }, 2500);
   } else {
     window.open("https://www.youtube.com/" + qs, "_blank");
   }
@@ -558,7 +583,7 @@ function openYouTube(i, at){
 
 /* ---------------- In-app player ---------------- */
 const WAKE_MP4 = "data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAMvbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAll0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAAAAABAAAAAAHRbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAgABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABfG1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAATxzdGJsAAAAvHN0c2QAAAAAAAAAAQAAAKxhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAAMmF2Y0MBZAAK/+EAF2dkAAqs2V7ARAAAAwAEAAADAAg8SJZYAQAEaO+8sP34+AAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAALdAAAC3QAAAAYc3R0cwAAAAAAAAABAAAAAgAAQAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAABxzdHNjAAAAAAAAAAEAAAABAAAAAgAAAAEAAAAcc3RzegAAAAAAAAAAAAAAAgAAAtEAAAAMAAAAFHN0Y28AAAAAAAAAAQAAA18AAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYwLjE2LjEwMAAAAAhmcmVlAAAC5W1kYXQAAAK3BgX//7PcRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY0IHIzMTA4IDMxZTE5ZjkgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDIzIC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MSByZWY9MSBkZWJsb2NrPTE6MDowIGFuYWx5c2U9MHgzOjB4MyBtZT1oZXggc3VibWU9MiBwc3k9MSBwc3lfcmQ9MS4wMDowLjAwIG1peGVkX3JlZj0wIG1lX3JhbmdlPTE2IGNocm9tYV9tZT0xIHRyZWxsaXM9MCA4eDhkY3Q9MSBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0wIHRocmVhZHM9MSBsb29rYWhlYWRfdGhyZWFkcz0xIHNsaWNlZF90aHJlYWRzPTAgbnI9MCBkZWNpbWF0ZT0xIGludGVybGFjZWQ9MCBibHVyYXlfY29tcGF0PTAgc3RpdGNoYWJsZT0xIGNvbnN0cmFpbmVkX2ludHJhPTAgYmZyYW1lcz0zIGJfcHlyYW1pZD0yIGJfYWRhcHQ9MSBiX2JpYXM9MCBkaXJlY3Q9MSB3ZWlnaHRiPTEgb3Blbl9nb3A9MCB3ZWlnaHRwPTEga2V5aW50PTI1MCBrZXlpbnRfbWluPTEgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD0xMCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAwAIAAAAASZYiEABn/7H/CVX/RApEebX/xAAAACEGaIRiDH/7w";
-const fmtTime = s => { s = Math.floor(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
+const fmtTime = s => { s = Math.floor(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; const o = (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); return S.lang === "en" ? o : o.replace(/\d/g, c => "٠١٢٣٤٥٦٧٨٩"[c]); };
 let YTP = null, ytReady = null, playing = null, posTimer = null, cdTimer = null, wakeLock = null, wakeVideo = null;
 
 function loadYT(){
@@ -567,7 +592,7 @@ function loadYT(){
     window.onYouTubeIframeAPIReady = () => res();
     const s = document.createElement("script");
     s.src = "https://www.youtube.com/iframe_api";
-    s.onerror = () => { ytReady = null; s.remove(); rej(new Error("مقدرتش أحمّل مشغّل يوتيوب. اتأكد من النت.")); };
+    s.onerror = () => { ytReady = null; s.remove(); rej(new Error(t("ytLoadFail"))); };
     document.head.appendChild(s);
   });
   return ytReady;
@@ -662,7 +687,7 @@ function onYTState(e){
 }
 function onYTError(e){
   const c = e && e.data;
-  showPlErr(c === 101 || c === 150 ? "صاحب القناة مانع تشغيل الحلقة دي برّه يوتيوب. افتحها في أبلكيشن يوتيوب من الزرار اللي تحت." : "الحلقة دي مش راضية تشتغل. جرّب تفتحها في أبلكيشن يوتيوب.");
+  showPlErr(t(c === 101 || c === 150 ? "embedBlocked" : "playFail"));
   // Skip a blocked episode inside a queue so the rest keeps going.
   try { const pl = YTP.getPlaylist && YTP.getPlaylist(), k = YTP.getPlaylistIndex(); if (pl && k >= 0 && k < pl.length - 1) setTimeout(() => YTP.nextVideo(), 2500); } catch(err) {}
 }
@@ -673,14 +698,14 @@ function endBox(){
   const p = plP(); if (!p) return;
   const j = nextUnwatchedAfter(p, playing.i);
   const box = $("#pl-cd");
-  if (j < 0){ $("#pl-cd-q").textContent = "خلّصت البلاي ليست كلها"; box.querySelector(".b").style.display = "none"; }
-  else { $("#pl-cd-q").textContent = `الحلقة خلصت. الجاية: الحلقة ${n(j + 1)}`; box.querySelector(".b").style.display = ""; box.dataset.j = j; box.dataset.hold = ""; }
+  if (j < 0){ $("#pl-cd-q").textContent = t("allDone"); box.querySelector(".b").style.display = "none"; }
+  else { $("#pl-cd-q").textContent = t("endedNext", { n:n(j + 1) }); box.querySelector(".b").style.display = ""; box.dataset.j = j; box.dataset.hold = ""; }
   box.classList.add("show");
 }
 let holdUntil = 0;
 function holdBox(j){
   const box = $("#pl-cd");
-  $("#pl-cd-q").textContent = `الحلقة خلصت. الجاية: الحلقة ${n(j + 1)}`;
+  $("#pl-cd-q").textContent = t("endedNext", { n:n(j + 1) });
   box.querySelector(".b").style.display = ""; box.dataset.j = j; box.dataset.hold = "1";
   box.classList.add("show"); hideTap();
 }
@@ -691,10 +716,10 @@ function updatePlayerMeta(){
   const p = plP(), v = plV(); if (!p || !v) return;
   $("#pl-auto").checked = !!S.autoNext;
   $("#pl-list").textContent = p.title;
-  $("#pl-n").textContent = `الحلقة ${n(playing.i + 1)} من ${n(p.items.length)}`;
+  $("#pl-n").textContent = t("epOf", { i:n(playing.i + 1), t:n(p.items.length) });
   $("#pl-t").textContent = v.t;
   const d = !!(p.watched || {})[v.id];
-  const m = $("#pl-mark"); m.classList.toggle("on", d); m.textContent = d ? "✓ اتسمعت" : "علّمها اتسمعت";
+  const m = $("#pl-mark"); m.classList.toggle("on", d); m.textContent = t(d ? "marked" : "markIt");
   $("#pl-prev").disabled = playing.i <= 0;
   $("#pl-next").disabled = playing.i >= p.items.length - 1;
 }
@@ -717,7 +742,7 @@ function closePlayer(){
 }
 
 /* Keep the screen on while the player is open */
-function setAwake(on){ const b = $("#pl-awake"); b.classList.toggle("on", on); b.textContent = on ? "☀ الشاشة منوّرة" : "الشاشة ممكن تقفل"; }
+function setAwake(on){ const b = $("#pl-awake"); b.classList.toggle("on", on); b.textContent = t(on ? "awakeOn" : "awakeOff"); }
 async function keepAwake(on){
   if (!on || !S.keepAwake){
     try { if (wakeLock) await wakeLock.release(); } catch(e) {}
@@ -761,8 +786,8 @@ function renderChips(){
     const p = S.playlists[id]; if (!p) return "";
     const w = p.watched || {}; const tot = p.items.length;
     const pct = tot ? Math.round(p.items.reduce((a, x) => a + (w[x.id] ? 1 : 0), 0) / tot * 100) : 0;
-    return `<button class="chip${id === S.activeId ? " on" : ""}" data-act="switch" data-id="${esc(id)}"><span class="nm">${esc(p.title)}</span><span class="pc">${n(pct)}٪</span></button>`;
-  }).join("") + `<button class="chip add" data-act="add">+ أضف</button>`;
+    return `<button class="chip${id === S.activeId ? " on" : ""}" data-act="switch" data-id="${esc(id)}"><span class="nm">${esc(p.title)}</span><span class="pc">${t("pct", { n:n(pct) })}</span></button>`;
+  }).join("") + `<button class="chip add" data-act="add">${t("add")}</button>`;
   const on = el.querySelector(".chip.on");
   if (on) on.scrollIntoView({ inline:"nearest", block:"nearest" });
 }
@@ -771,16 +796,16 @@ let firstRender = true;
 function render(){
   renderChips();
   const p = active();
-  $("#hdr-t").textContent = p ? p.title : "حلقاتي";
+  $("#hdr-t").textContent = p ? p.title : t("app");
   $("#hdr-s").textContent = p ? p.channel : "";
   $("#btn-refresh").style.visibility = p ? "visible" : "hidden";
   const main = $("#main");
 
   if (!S.apiKey){ main.innerHTML = keyCard(); renderAsk(); return; }
   if (!p){ main.innerHTML = `
-    <div class="card"><h2>ضيف أول بلاي ليست</h2>
-    <p>حط لينك القناة، وتختار منها البلاي ليست اللي عايز تتابعها.</p>
-    <button class="btn wide" data-act="add">+ أضف قناة أو بلاي ليست</button></div>`; renderAsk(); return; }
+    <div class="card"><h2>${t("firstTitle")}</h2>
+    <p>${t("firstText")}</p>
+    <button class="btn wide" data-act="add">${t("addBtn")}</button></div>`; renderAsk(); return; }
 
   const w = p.watched || {};
   const total = p.items.length;
@@ -789,11 +814,11 @@ function render(){
   const ni = nextIndex(p);
   let html = `
     <div class="prog">
-      <div class="row"><span>سمعت <b>${n(doneCount)}</b> من ${n(total)}</span><span>${n(pct)}٪</span></div>
+      <div class="row"><span>${t("heard", { d:n(doneCount), t:n(total) })}</span><span>${t("pct", { n:n(pct) })}</span></div>
       <div class="bar"><i style="width:${pct}%"></i></div>
     </div>`;
-  if (!total) html += `<div class="empty">البلاي ليست دي فاضية.</div>`;
-  else if (ni < 0) html += `<div class="allDone">خلّصت البلاي ليست كلها</div>`;
+  if (!total) html += `<div class="empty">${t("empty")}</div>`;
+  else if (ni < 0) html += `<div class="allDone">${t("allDone")}</div>`;
   else {
     const v = p.items[ni];
     const isCur = v.id === p.current;
@@ -801,18 +826,18 @@ function render(){
     <button class="cont" data-act="open" data-i="${ni}">
       <img src="${thumb(v.id)}" alt="">
       <span style="min-width:0">
-        <div class="k">${isCur ? "كمّل من هنا" : "الحلقة الجاية"}</div>
+        <div class="k">${t(isCur ? "contHere" : "nextEp")}</div>
         <div class="t">${esc(v.t)}</div>
-        <div class="n">الحلقة ${n(ni + 1)} من ${n(total)}${(p.pos || {})[v.id] ? ` · كمّل من ${fmtTime(p.pos[v.id])}` : ""}</div>
+        <div class="n">${t("epOf", { i:n(ni + 1), t:n(total) })}${(p.pos || {})[v.id] ? t("resumeAt", { t:fmtTime(p.pos[v.id]) }) : ""}</div>
       </span>
       <span class="play">${ICON_PLAY}</span>
     </button>`;
   }
   html += `
     <div class="seg" role="tablist">
-      <button data-act="filter" data-f="all" class="${S.filter === "all" ? "on" : ""}">الكل</button>
-      <button data-act="filter" data-f="left" class="${S.filter === "left" ? "on" : ""}">الباقي (${n(total - doneCount)})</button>
-      <button data-act="filter" data-f="done" class="${S.filter === "done" ? "on" : ""}">سمعتها (${n(doneCount)})</button>
+      <button data-act="filter" data-f="all" class="${S.filter === "all" ? "on" : ""}">${t("fAll")}</button>
+      <button data-act="filter" data-f="left" class="${S.filter === "left" ? "on" : ""}">${t("fLeft", { n:n(total - doneCount) })}</button>
+      <button data-act="filter" data-f="done" class="${S.filter === "done" ? "on" : ""}">${t("fDone", { n:n(doneCount) })}</button>
     </div>
     <ol class="eps">`;
   let shown = 0;
@@ -828,13 +853,13 @@ function render(){
           <span class="num">${n(i + 1)}</span>
           <img loading="lazy" src="${thumb(v.id)}" alt="">
           <span class="meta"><span class="title">${esc(v.t)}</span>
-          <span class="sub">${cur ? '<span class="here">انت هنا · </span>' : ""}${!d && (p.pos || {})[v.id] ? `<span class="resume">وقفت عند ${fmtTime(p.pos[v.id])} · </span>` : ""}${fmtDate(v.d)}</span></span>
+          <span class="sub">${cur ? `<span class="here">${t("youHere")}</span>` : ""}${!d && (p.pos || {})[v.id] ? `<span class="resume">${t("stoppedAt", { t:fmtTime(p.pos[v.id]) })}</span>` : ""}${fmtDate(v.d)}</span></span>
         </button>
-        <button class="chk" data-act="watched" data-id="${esc(v.id)}" aria-pressed="${d}" aria-label="${d ? "شيل علامة اتسمعت" : "علّم إنها اتسمعت"}"><span>${ICON_CHECK}</span></button>
+        <button class="chk" data-act="watched" data-id="${esc(v.id)}" aria-pressed="${d}" aria-label="${t(d ? "unmark" : "markAria")}"><span>${ICON_CHECK}</span></button>
       </li>`;
   });
   html += `</ol>`;
-  if (!shown && total) html += `<div class="empty">${S.filter === "done" ? "لسه ما علّمتش على حلقات." : "مفيش حلقات باقية."}</div>`;
+  if (!shown && total) html += `<div class="empty">${t(S.filter === "done" ? "noneMarked" : "noneLeft")}</div>`;
   main.innerHTML = html;
 
   if (firstRender){
@@ -848,15 +873,11 @@ function render(){
 function keyCard(){
   return `
   <div class="card">
-    <h2>أهلاً بيك في حلقاتي</h2>
-    <p>أول حاجة محتاج مفتاح YouTube API، وده ببلاش.</p>
-    <ol>
-      <li>افتح console.cloud.google.com واعمل مشروع جديد.</li>
-      <li>فعّل <b>YouTube Data API v3</b> من الـLibrary.</li>
-      <li>من Credentials اعمل <b>API key</b> وانسخه.</li>
-    </ol>
+    <h2>${t("welcome")}</h2>
+    <p>${t("needKey")}</p>
+    <ol><li>${t("k1")}</li><li>${t("k2")}</li><li>${t("k3")}</li></ol>
     <input class="fld" id="key-in" placeholder="AIza..." autocomplete="off" autocapitalize="off" spellcheck="false">
-    <button class="btn wide" data-act="save-key-main">احفظ وكمّل</button>
+    <button class="btn wide" data-act="save-key-main">${t("saveCont")}</button>
     <div class="err" id="key-err"></div>
   </div>`;
 }
@@ -868,22 +889,22 @@ function renderAsk(){
   if (!ok){ el.classList.remove("show"); return; }
   const i = p.items.findIndex(x => x.id === a.vid);
   if (i < 0){ el.classList.remove("show"); return; }
-  $("#ask-q").textContent = `خلّصت الحلقة ${n(i + 1)}؟ ${p.items[i].t}`;
+  $("#ask-q").textContent = t("askQ", { n:n(i + 1), t:p.items[i].t });
   el.classList.add("show");
 }
 
 function renderLists(){
   const ul = $("#lists");
-  if (!S.order.length){ ul.innerHTML = `<li class="empty" style="display:block;border:0">لسه مفيش بلاي ليستات.</li>`; return; }
+  if (!S.order.length){ ul.innerHTML = `<li class="empty" style="display:block;border:0">${t("noLists")}</li>`; return; }
   ul.innerHTML = S.order.map(id => {
     const p = S.playlists[id]; if (!p) return "";
     const w = p.watched || {}; const d = p.items.reduce((a, x) => a + (w[x.id] ? 1 : 0), 0);
     return `<li class="${id === S.activeId ? "on" : ""}">
       <button class="pick" data-act="switch" data-id="${esc(id)}">
         <img src="${esc(p.pic || (p.items[0] ? thumb(p.items[0].id) : ""))}" alt="">
-        <span style="min-width:0"><div class="t">${esc(p.title)}</div><div class="s">${esc(p.channel)} · ${n(d)} من ${n(p.items.length)}</div></span>
+        <span style="min-width:0"><div class="t">${esc(p.title)}</div><div class="s">${esc(p.channel)} · ${t("ofN", { d:n(d), t:n(p.items.length) })}</div></span>
       </button>
-      <button class="del" data-act="del" data-id="${esc(id)}">شيل</button>
+      <button class="del" data-act="del" data-id="${esc(id)}">${t("del")}</button>
     </li>`;
   }).join("");
 }
@@ -913,55 +934,55 @@ async function doSearch(){
   const q = parseInput($("#add-in").value);
   const err = $("#add-err"), res = $("#add-res"), go = $("#add-go");
   err.textContent = ""; res.innerHTML = "";
-  if (!q){ err.textContent = "اكتب لينك القناة أو البلاي ليست."; return; }
-  go.disabled = true; go.textContent = "بدوّر...";
+  if (!q){ err.textContent = t("typeLink"); return; }
+  go.disabled = true; go.textContent = t("searching");
   try {
     if (q.type === "playlist"){
-      go.textContent = "بجيب الحلقات...";
-      await addPlaylist(q.id); closeSheets(); firstRender = true; render(); toast("اتضافت");
+      go.textContent = t("fetching");
+      await addPlaylist(q.id); closeSheets(); firstRender = true; render(); toast(t("added"));
       return;
     }
     const ch = await resolveChannel(q);
     const pls = await channelPlaylists(ch.id);
     const pic = ((ch.snippet.thumbnails || {}).default || {}).url || "";
     const uploads = ch.contentDetails && ch.contentDetails.relatedPlaylists && ch.contentDetails.relatedPlaylists.uploads;
-    let h = `<div class="sec">القناة</div>
-      <ul class="lst"><li><span class="pick"><img class="round" src="${esc(pic)}" alt=""><span style="min-width:0"><div class="t">${esc(ch.snippet.title)}</div><div class="s">${n(pls.length)} بلاي ليست</div></span></span></li></ul>
-      <div class="sec">اختار البلاي ليست</div><ul class="lst">`;
+    let h = `<div class="sec">${t("channel")}</div>
+      <ul class="lst"><li><span class="pick"><img class="round" src="${esc(pic)}" alt=""><span style="min-width:0"><div class="t">${esc(ch.snippet.title)}</div><div class="s">${t("nPl", { n:n(pls.length) })}</div></span></span></li></ul>
+      <div class="sec">${t("pickPl")}</div><ul class="lst">`;
     for (const pl of pls){
       const th = pl.snippet.thumbnails || {};
       const has = !!S.playlists[pl.id];
       h += `<li><button class="pick" data-act="pick" data-id="${esc(pl.id)}">
         <img loading="lazy" src="${esc((th.medium || th.default || {}).url || "")}" alt="">
-        <span style="min-width:0"><div class="t">${esc(pl.snippet.title)}</div><div class="s">${n(pl.contentDetails.itemCount)} حلقة${has ? " · عندك" : ""}</div></span>
+        <span style="min-width:0"><div class="t">${esc(pl.snippet.title)}</div><div class="s">${t("nEps", { n:n(pl.contentDetails.itemCount) })}${has ? t("have") : ""}</div></span>
       </button><span class="act">${has ? "" : "+"}</span></li>`;
     }
     if (uploads){
-      h += `<li><button class="pick" data-act="pick" data-id="${esc(uploads)}" data-title="${esc("كل فيديوهات " + ch.snippet.title)}">
+      h += `<li><button class="pick" data-act="pick" data-id="${esc(uploads)}" data-title="${esc(t("allVidsOf", { c:ch.snippet.title }))}">
         <img class="round" src="${esc(pic)}" alt="">
-        <span style="min-width:0"><div class="t">كل فيديوهات القناة</div><div class="s">مرتبة من القديم للجديد</div></span>
+        <span style="min-width:0"><div class="t">${t("allVids")}</div><div class="s">${t("sorted")}</div></span>
       </button><span class="act">+</span></li>`;
     }
     h += `</ul>`;
-    if (!pls.length) h += `<div class="hint">القناة دي مفيهاش بلاي ليستات عامة.</div>`;
+    if (!pls.length) h += `<div class="hint">${t("noPub")}</div>`;
     res.innerHTML = h;
   } catch(e) { err.textContent = e.message; }
-  finally { go.disabled = false; go.textContent = "دوّر"; }
+  finally { go.disabled = false; go.textContent = t("search"); }
 }
 
 async function pickPlaylist(btn){
   const id = btn.dataset.id;
   if (S.playlists[id]){ S.activeId = id; save(); closeSheets(); firstRender = true; render(); return; }
   const s = btn.querySelector(".s"); const old = s.textContent;
-  s.textContent = "بجيب الحلقات..."; btn.disabled = true;
-  try { await addPlaylist(id, btn.dataset.title); closeSheets(); firstRender = true; render(); toast("اتضافت"); window.scrollTo(0, 0); }
+  s.textContent = t("fetching"); btn.disabled = true;
+  try { await addPlaylist(id, btn.dataset.title); closeSheets(); firstRender = true; render(); toast(t("added")); window.scrollTo(0, 0); }
   catch(e) { s.textContent = old; $("#add-err").textContent = e.message; }
   finally { btn.disabled = false; }
 }
 
 async function saveKey(val, errEl){
   val = val.trim();
-  if (!val){ if (errEl) errEl.textContent = "الصق المفتاح الأول."; return false; }
+  if (!val){ if (errEl) errEl.textContent = t("pasteKey"); return false; }
   const prev = S.apiKey; S.apiKey = val;
   try { await yt("videos", { part:"id", id:"dQw4w9WgXcQ" }); save(); return true; }
   catch(e) { S.apiKey = prev; if (errEl) errEl.textContent = e.message; else toast(e.message, 4500); return false; }
@@ -973,13 +994,13 @@ function exportData(){
   for (const id of S.order){ const p = S.playlists[id]; if (p) out.playlists[id] = { title:p.title, watched:p.watched || {}, current:p.current }; }
   const txt = JSON.stringify(out);
   (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(
-    () => toast("اتنسخت. الصقها في Notes."),
-    () => { $("#imp").style.display = "block"; $("#imp-txt").value = txt; $("#imp-txt").select(); toast("انسخ النص من الخانة."); }
+    () => toast(t("copied")),
+    () => { $("#imp").style.display = "block"; $("#imp-txt").value = txt; $("#imp-txt").select(); toast(t("copyBox")); }
   );
 }
 async function importData(){
-  let d; try { d = JSON.parse($("#imp-txt").value); } catch(e) { toast("النص ده مش نسخة صحيحة."); return; }
-  if (!d || !d.playlists){ toast("النص ده مش نسخة صحيحة."); return; }
+  let d; try { d = JSON.parse($("#imp-txt").value); } catch(e) { toast(t("badBackup")); return; }
+  if (!d || !d.playlists){ toast(t("badBackup")); return; }
   let added = 0;
   for (const [id, b] of Object.entries(d.playlists)){
     try {
@@ -989,7 +1010,7 @@ async function importData(){
       if (b.current) p.current = b.current;
     } catch(e) {}
   }
-  save(); closeSheets(); firstRender = true; render(); toast("رجّعت التقدّم");
+  save(); closeSheets(); firstRender = true; render(); toast(t("restored"));
 }
 
 /* ---------------- Events ---------------- */
@@ -1011,26 +1032,28 @@ document.addEventListener("click", async e => {
       if (Date.now() - (active().fetchedAt || 0) > STALE_MS) refresh(true); break;
     case "del": {
       const id = b.dataset.id;
-      if (delArm !== id){ delArm = id; document.querySelectorAll(".del.arm").forEach(x => { x.classList.remove("arm"); x.textContent = "شيل"; }); b.classList.add("arm"); b.textContent = "متأكد؟"; setTimeout(() => { if (delArm === id) delArm = null; }, 4000); break; }
+      if (delArm !== id){ delArm = id; document.querySelectorAll(".del.arm").forEach(x => { x.classList.remove("arm"); x.textContent = t("del"); }); b.classList.add("arm"); b.textContent = t("sure"); setTimeout(() => { if (delArm === id) delArm = null; }, 4000); break; }
       delArm = null; delete S.playlists[id]; S.order = S.order.filter(x => x !== id);
       if (S.activeId === id) S.activeId = S.order[0] || null;
       save(); renderLists(); firstRender = true; render(); break;
     }
     case "save-key-main": {
-      b.disabled = true; b.textContent = "بجرّب المفتاح...";
+      b.disabled = true; b.textContent = t("testingKey");
       const ok = await saveKey($("#key-in").value, $("#key-err"));
-      b.disabled = false; b.textContent = "احفظ وكمّل";
-      if (ok){ render(); toast("المفتاح شغال"); }
+      b.disabled = false; b.textContent = t("saveCont");
+      if (ok){ render(); toast(t("keyOk")); }
       break;
     }
     case "save-key": {
-      b.disabled = true; b.textContent = "بجرّب المفتاح...";
+      b.disabled = true; b.textContent = t("testingKey");
       const ok = await saveKey($("#set-key").value, null);
-      b.disabled = false; b.textContent = "احفظ المفتاح";
-      if (ok){ toast("المفتاح شغال"); render(); }
+      b.disabled = false; b.textContent = t("saveKey");
+      if (ok){ toast(t("keyOk")); render(); }
       break;
     }
     case "mode": S.playMode = b.dataset.m; save(); renderModeSeg(); break;
+    case "lang": S.lang = S.lang === "en" ? "ar" : "en"; save(); relang(); break;
+    case "set-lang": S.lang = b.dataset.l; save(); relang(); break;
     case "tg": { const k = b.dataset.k; S[k] = !S[k]; save(); b.classList.toggle("on", S[k]); b.setAttribute("aria-checked", S[k]); break; }
     case "pl-close": closePlayer(); break;
     case "pl-prev": if (playing && playing.i > 0){ trackPos(); jumpTo(playing.i - 1); } break;
@@ -1047,7 +1070,7 @@ document.addEventListener("click", async e => {
     case "pl-yt": { const i = playing.i; let t = 0; try { t = YTP.getCurrentTime(); } catch(e) {} closePlayer(); openYouTube(i, t); break; }
     case "toggle-app": S.openInApp = !S.openInApp; save(); b.classList.toggle("on", S.openInApp); b.setAttribute("aria-checked", S.openInApp); break;
     case "toggle-ask": S.askOnReturn = !S.askOnReturn; if (!S.askOnReturn) S.ask = null; save(); b.classList.toggle("on", S.askOnReturn); b.setAttribute("aria-checked", S.askOnReturn); renderAsk(); break;
-    case "ask-yes": { const p = active(); if (p && S.ask){ p.watched = p.watched || {}; p.watched[S.ask.vid] = Date.now(); } S.ask = null; save(); render(); toast("علّمتها"); break; }
+    case "ask-yes": { const p = active(); if (p && S.ask){ p.watched = p.watched || {}; p.watched[S.ask.vid] = Date.now(); } S.ask = null; save(); render(); toast(t("markedToast")); break; }
     case "ask-no": S.ask = null; save(); renderAsk(); break;
     case "theme": S.theme = b.dataset.k; save(); applyTheme(S.theme); renderThemes(); break;
     case "export": exportData(); break;
@@ -1065,7 +1088,15 @@ document.addEventListener("visibilitychange", () => {
   if (p && Date.now() - (p.fetchedAt || 0) > STALE_MS) refresh(true);
 });
 
+function relang(){
+  applyLang(); render();
+  if ($("#sh-set").classList.contains("open")) renderThemes();
+  if ($("#sh-lists").classList.contains("open")) renderLists();
+  if (playing){ updatePlayerMeta(); setAwake($("#pl-awake").classList.contains("on")); }
+}
+
 applyTheme(S.theme);
+applyLang();
 render();
 { const p = active(); if (p && Date.now() - (p.fetchedAt || 0) > STALE_MS) refresh(true); }
 
