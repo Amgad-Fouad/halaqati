@@ -616,7 +616,7 @@ function syncFromPlayer(){
   playing.i = j; playing.frac = 0; p.current = id; save();
   cancelCountdown(); updatePlayerMeta(); render();
   // Continuous play off: YouTube already moved on, so pause at the start of the next one.
-  if (ended && !S.autoNext){ holdUntil = Date.now() + 4000; try { YTP.pauseVideo(); } catch(e) {} holdBox(j); }
+  if (ended && !S.autoNext){ holdUntil = 1; try { YTP.pauseVideo(); } catch(e) {} holdBox(j); }
 }
 
 let tick = 0;
@@ -643,7 +643,8 @@ function onYTState(e){
   const st = e.data, PS = YT.PlayerState;
   if (st === PS.ENDED){ const p0 = plP(), v0 = plV(); if (p0 && v0) markWatched(p0, v0.id); }
   syncFromPlayer();
-  if (st === PS.PLAYING && Date.now() < holdUntil){ try { YTP.pauseVideo(); } catch(err) {} return; }
+  // Continuous play off: stop the next episode the first time it starts by itself (after any ad).
+  if (st === PS.PLAYING && holdUntil){ holdUntil = 0; try { YTP.pauseVideo(); YTP.seekTo(0, true); } catch(err) {} return; }
   if (st === PS.PLAYING){ hideTap(); cancelCountdown(); keepAwake(true); $("#pl-err").classList.remove("show"); }
   if (st === PS.BUFFERING) hideTap();
   // Loaded but not playing (iPhone blocked it): ask for one tap on the video.
