@@ -176,7 +176,7 @@ textarea.fld{min-height:90px;font-size:12px}
 .awake.on{background:var(--done-soft);color:var(--done)}
 .pl-vid{width:100%;max-width:900px;margin:0 auto;aspect-ratio:16/9;background:#000;flex:none}
 .pl-vid{position:relative}
-.pl-tap{display:none;position:absolute;inset-inline:12px;bottom:12px;background:var(--accent);color:var(--accent-ink);font-weight:700;text-align:center;padding:10px;border-radius:12px;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.pl-tap{display:none;position:absolute;inset-inline:12px;top:12px;font-size:14px;background:var(--accent);color:var(--accent-ink);font-weight:700;text-align:center;padding:10px;border-radius:12px;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .pl-tap.show{display:block;animation:up .25s ease-out}
 .pl-vid iframe,#yt{width:100%;height:100%;display:block;border:0}
 .pl-body{width:100%;padding-top:14px;padding-bottom:24px}
@@ -330,7 +330,7 @@ textarea.fld{min-height:90px;font-size:12px}
     <div class="pl-h" id="pl-list"></div>
     <span class="awake" id="pl-awake"></span>
   </div>
-  <div class="pl-vid"><div id="yt"></div><div class="pl-tap" id="pl-tap">دوس على الفيديو عشان الحلقة تكمّل ▶</div></div>
+  <div class="pl-vid"><div id="yt"></div><div class="pl-tap" id="pl-tap">لو الحلقة واقفة، دوس على الفيديو ▶</div></div>
   <div class="wrap pl-body">
     <div class="pl-n" id="pl-n"></div>
     <h2 class="pl-t" id="pl-t"></h2>
@@ -640,7 +640,7 @@ function onYTState(e){
   // Loaded but not playing (iPhone blocked it): ask for one tap on the video.
   if (st === -1 || st === PS.CUED){
     clearTimeout(tapTimer);
-    tapTimer = setTimeout(() => { const s2 = YTP.getPlayerState(); if ((s2 === -1 || s2 === PS.CUED) && playing) $("#pl-tap").classList.add("show"); }, 2500);
+    tapTimer = setTimeout(() => { const s2 = YTP.getPlayerState(); if ((s2 === -1 || s2 === PS.CUED) && playing){ $("#pl-tap").classList.add("show"); tapTimer = setTimeout(hideTap, 7000); } }, 4000);
   }
   // ENDED for the last video in the queue: nothing left for YouTube to play.
   if (st === PS.ENDED){
