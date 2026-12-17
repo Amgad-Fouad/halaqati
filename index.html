@@ -167,6 +167,33 @@ textarea.fld{min-height:90px;font-size:12px}
 .th-sw b{position:absolute;top:9px;inset-inline-end:8px;width:44%;height:6px;border-radius:9px;opacity:.85}
 .th-sw u{position:absolute;top:21px;inset-inline-end:8px;width:28%;height:6px;border-radius:9px;opacity:.5}
 
+/* In-app player */
+.pl{position:fixed;inset:0;z-index:25;background:var(--bg);display:none;flex-direction:column;overflow-y:auto;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.pl.open{display:flex}
+.pl-top{display:flex;align-items:center;gap:8px;padding:4px 10px;min-height:52px;max-width:900px;width:100%;margin:0 auto}
+.pl-h{flex:1;min-width:0;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.awake{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--surface2);color:var(--muted);white-space:nowrap}
+.awake.on{background:var(--done-soft);color:var(--done)}
+.pl-vid{width:100%;max-width:900px;margin:0 auto;aspect-ratio:16/9;background:#000;flex:none}
+.pl-vid iframe,#yt{width:100%;height:100%;display:block;border:0}
+.pl-body{width:100%;padding-top:14px;padding-bottom:24px}
+.pl-n{font-size:13px;color:var(--accent);font-weight:700}
+.pl-t{font-size:18px;margin:4px 0 14px;line-height:1.45}
+.pl-ctl{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:8px}
+.pl-ctl button{background:var(--surface2);border-radius:12px;padding:12px 6px;font-size:14px;font-weight:600}
+.pl-ctl button.on{background:var(--done-soft);color:var(--done)}
+.pl-ctl button:disabled{opacity:.4}
+.pl-cd{display:none;margin-top:12px;background:var(--accent-soft);border-radius:14px;padding:12px}
+.pl-cd.show{display:block}
+.pl-cd .q{font-weight:600;margin-bottom:10px}
+.pl-cd .b{display:flex;gap:8px}.pl-cd .b .btn{flex:1;padding:10px}
+.pl-err{display:none;margin-top:12px;color:var(--danger);font-size:14px}
+.pl-err.show{display:block}
+.seg2{display:flex;background:var(--surface2);border-radius:12px;padding:3px;margin:4px 0 6px}
+.seg2 button{flex:1;padding:8px 0;border-radius:9px;font-size:14px;color:var(--muted)}
+.seg2 button.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.resume{color:var(--accent)}
+
 /* Ask bar + toast */
 .ask{
   position:fixed;inset-inline:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:20;
@@ -255,8 +282,22 @@ textarea.fld{min-height:90px;font-size:12px}
     <div class="themes" id="themes"></div>
 
     <div class="sec">التشغيل</div>
+    <div>مكان تشغيل الحلقة</div>
+    <div class="seg2" id="seg-mode">
+      <button data-act="mode" data-m="inapp">جوّه حلقاتي</button>
+      <button data-act="mode" data-m="youtube">أبلكيشن يوتيوب</button>
+    </div>
+    <div class="s hint" style="margin-top:0">جوّه حلقاتي: بيعلّم الحلقة لوحده ويكمّل اللي بعدها. يوتيوب: بيشتغل والشاشة مقفولة، ومن غير إعلانات بالبريميوم.</div>
     <div class="tgl">
-      <div><div>افتح في أبلكيشن يوتيوب</div><div class="s">لو قفلتها، الحلقة هتفتح في المتصفح.</div></div>
+      <div><div>انتقل للحلقة اللي بعدها لوحده</div><div class="s">لما الحلقة تخلص جوّه حلقاتي.</div></div>
+      <button class="sw" id="sw-autoNext" data-act="tg" data-k="autoNext" role="switch" aria-label="انتقل للحلقة اللي بعدها لوحده"></button>
+    </div>
+    <div class="tgl">
+      <div><div>خلّي الشاشة منوّرة</div><div class="s">طول ما المشغّل مفتوح، الموبايل مش هيقفل الشاشة لوحده.</div></div>
+      <button class="sw" id="sw-keepAwake" data-act="tg" data-k="keepAwake" role="switch" aria-label="خلّي الشاشة منوّرة"></button>
+    </div>
+    <div class="tgl">
+      <div><div>افتح في أبلكيشن يوتيوب</div><div class="s">لما التشغيل في يوتيوب. لو قفلتها، الحلقة هتفتح في المتصفح.</div></div>
       <button class="sw" id="sw-app" data-act="toggle-app" role="switch" aria-label="افتح في أبلكيشن يوتيوب"></button>
     </div>
     <div class="tgl">
@@ -274,6 +315,33 @@ textarea.fld{min-height:90px;font-size:12px}
       <textarea class="fld" id="imp-txt" placeholder="الصق النسخة هنا"></textarea>
       <button class="btn wide" data-act="import">استرجع التقدّم</button>
     </div>
+  </div>
+</div>
+
+<!-- In-app player -->
+<div class="pl" id="pl">
+  <div class="pl-top">
+    <button class="ibtn" data-act="pl-close" aria-label="رجوع">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+    <div class="pl-h" id="pl-list"></div>
+    <span class="awake" id="pl-awake"></span>
+  </div>
+  <div class="pl-vid"><div id="yt"></div></div>
+  <div class="wrap pl-body">
+    <div class="pl-n" id="pl-n"></div>
+    <h2 class="pl-t" id="pl-t"></h2>
+    <div class="pl-ctl">
+      <button data-act="pl-prev" id="pl-prev">السابقة</button>
+      <button data-act="pl-mark" id="pl-mark">علّمها اتسمعت</button>
+      <button data-act="pl-next" id="pl-next">اللي بعدها</button>
+    </div>
+    <div class="pl-cd" id="pl-cd">
+      <div class="q" id="pl-cd-q"></div>
+      <div class="b"><button class="btn" data-act="pl-go">شغّلها دلوقتي</button><button class="btn ghost" data-act="pl-stay">لأ، خليني هنا</button></div>
+    </div>
+    <div class="pl-err" id="pl-err"></div>
+    <button class="btn ghost wide" data-act="pl-yt" style="margin-top:14px">افتح الحلقة في أبلكيشن يوتيوب</button>
   </div>
 </div>
 
@@ -322,7 +390,7 @@ function renderThemes(){
 
 // Key is restricted to YouTube Data API + https://amgad-fouad.github.io/* only. Can be changed in settings.
 const DEFAULT_KEY = "AIzaSyB9at_HLMdYbBXTLTSMcXsKmtPRi3Kg4yY";
-function defaults(){ return { theme:"auto", apiKey:DEFAULT_KEY, openInApp:true, askOnReturn:true, filter:"all", activeId:null, order:[], playlists:{}, ask:null }; }
+function defaults(){ return { playMode:"inapp", autoNext:true, keepAwake:true, theme:"auto", apiKey:DEFAULT_KEY, openInApp:true, askOnReturn:true, filter:"all", activeId:null, order:[], playlists:{}, ask:null }; }
 function load(){
   try { const r = localStorage.getItem(LS); if (r) return Object.assign(defaults(), JSON.parse(r)); } catch(e) {}
   return defaults();
@@ -465,12 +533,14 @@ async function refresh(silent){
 }
 
 /* ---------------- Opening a video ---------------- */
-function openVideo(i){
+function openVideo(i){ if (S.playMode === "youtube") openYouTube(i); else playInApp(i); }
+
+function openYouTube(i, at){
   const p = active(); const v = p.items[i]; if (!v) return;
   p.current = v.id;
   S.ask = S.askOnReturn ? { pl:p.id, vid:v.id, at:Date.now() } : null;
   save(); render();
-  const qs = `watch?v=${v.id}&list=${encodeURIComponent(p.id)}`;
+  const qs = `watch?v=${v.id}&list=${encodeURIComponent(p.id)}` + (at ? `&t=${Math.floor(at)}s` : "");
   if (S.openInApp){
     location.href = "youtube://www.youtube.com/" + qs;
     setTimeout(() => { if (!document.hidden) toast("لو يوتيوب ما فتحش، اقفل «افتح في أبلكيشن يوتيوب» من الإعدادات.", 4500); }, 2500);
@@ -478,6 +548,138 @@ function openVideo(i){
     window.open("https://www.youtube.com/" + qs, "_blank");
   }
 }
+
+/* ---------------- In-app player ---------------- */
+const WAKE_MP4 = "data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAMvbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAll0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAAAAABAAAAAAHRbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAgABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABfG1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAATxzdGJsAAAAvHN0c2QAAAAAAAAAAQAAAKxhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAAMmF2Y0MBZAAK/+EAF2dkAAqs2V7ARAAAAwAEAAADAAg8SJZYAQAEaO+8sP34+AAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAALdAAAC3QAAAAYc3R0cwAAAAAAAAABAAAAAgAAQAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAABxzdHNjAAAAAAAAAAEAAAABAAAAAgAAAAEAAAAcc3RzegAAAAAAAAAAAAAAAgAAAtEAAAAMAAAAFHN0Y28AAAAAAAAAAQAAA18AAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYwLjE2LjEwMAAAAAhmcmVlAAAC5W1kYXQAAAK3BgX//7PcRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY0IHIzMTA4IDMxZTE5ZjkgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDIzIC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MSByZWY9MSBkZWJsb2NrPTE6MDowIGFuYWx5c2U9MHgzOjB4MyBtZT1oZXggc3VibWU9MiBwc3k9MSBwc3lfcmQ9MS4wMDowLjAwIG1peGVkX3JlZj0wIG1lX3JhbmdlPTE2IGNocm9tYV9tZT0xIHRyZWxsaXM9MCA4eDhkY3Q9MSBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0wIHRocmVhZHM9MSBsb29rYWhlYWRfdGhyZWFkcz0xIHNsaWNlZF90aHJlYWRzPTAgbnI9MCBkZWNpbWF0ZT0xIGludGVybGFjZWQ9MCBibHVyYXlfY29tcGF0PTAgc3RpdGNoYWJsZT0xIGNvbnN0cmFpbmVkX2ludHJhPTAgYmZyYW1lcz0zIGJfcHlyYW1pZD0yIGJfYWRhcHQ9MSBiX2JpYXM9MCBkaXJlY3Q9MSB3ZWlnaHRiPTEgb3Blbl9nb3A9MCB3ZWlnaHRwPTEga2V5aW50PTI1MCBrZXlpbnRfbWluPTEgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD0xMCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAwAIAAAAASZYiEABn/7H/CVX/RApEebX/xAAAACEGaIRiDH/7w";
+const fmtTime = s => { s = Math.floor(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
+let YTP = null, ytReady = null, playing = null, posTimer = null, cdTimer = null, wakeLock = null, wakeVideo = null;
+
+function loadYT(){
+  if (ytReady) return ytReady;
+  ytReady = new Promise((res, rej) => {
+    window.onYouTubeIframeAPIReady = () => res();
+    const s = document.createElement("script");
+    s.src = "https://www.youtube.com/iframe_api";
+    s.onerror = () => { ytReady = null; s.remove(); rej(new Error("مقدرتش أحمّل مشغّل يوتيوب. اتأكد من النت.")); };
+    document.head.appendChild(s);
+  });
+  return ytReady;
+}
+const plP = () => playing && S.playlists[playing.pl];
+const plV = () => { const p = plP(); return p && p.items[playing.i]; };
+
+async function playInApp(i){
+  const p = active(); const v = p && p.items[i]; if (!v) return;
+  p.current = v.id; S.ask = null; save();
+  playing = { pl:p.id, i };
+  cancelCountdown(); $("#pl-err").classList.remove("show");
+  $("#pl").classList.add("open"); document.body.classList.add("locked");
+  keepAwake(true);
+  updatePlayerMeta(); render();
+  try { await loadYT(); } catch(e) { showPlErr(e.message); return; }
+  const start = (p.pos || {})[v.id] > 5 ? Math.floor(p.pos[v.id]) : 0;
+  if (YTP && YTP.loadVideoById) YTP.loadVideoById({ videoId:v.id, startSeconds:start });
+  else YTP = new YT.Player("yt", {
+    videoId:v.id,
+    playerVars:{ playsinline:1, autoplay:1, rel:0, start, origin:location.origin },
+    events:{ onStateChange:onYTState, onError:onYTError }
+  });
+  clearInterval(posTimer); posTimer = setInterval(trackPos, 5000);
+}
+
+function trackPos(){
+  const p = plP(), v = plV();
+  if (!YTP || !YTP.getCurrentTime || !p || !v) return;
+  const vd = YTP.getVideoData && YTP.getVideoData();
+  if (vd && vd.video_id && vd.video_id !== v.id) return;
+  const t = YTP.getCurrentTime(), d = YTP.getDuration();
+  if (!d) return;
+  p.pos = p.pos || {};
+  if (!(p.watched || {})[v.id] && t > 5) p.pos[v.id] = Math.floor(t);
+  if (t / d >= 0.92) markWatched(p, v.id); else save();
+}
+function markWatched(p, id){
+  p.watched = p.watched || {};
+  if (!p.watched[id]){ p.watched[id] = Date.now(); if (p.pos) delete p.pos[id]; save(); render(); updatePlayerMeta(); }
+}
+function nextUnwatchedAfter(p, i){ const w = p.watched || {}; for (let j = i + 1; j < p.items.length; j++) if (!w[p.items[j].id]) return j; return -1; }
+
+function onYTState(e){
+  if (e.data === YT.PlayerState.PLAYING){ cancelCountdown(); keepAwake(true); $("#pl-err").classList.remove("show"); }
+  if (e.data === YT.PlayerState.ENDED){
+    const p = plP(), v = plV(); if (!p || !v) return;
+    markWatched(p, v.id);
+    if (S.autoNext) startCountdown();
+  }
+}
+function onYTError(e){
+  const c = e && e.data;
+  showPlErr(c === 101 || c === 150 ? "صاحب القناة مانع تشغيل الحلقة دي برّه يوتيوب. افتحها في أبلكيشن يوتيوب من الزرار اللي تحت." : "الحلقة دي مش راضية تشتغل. جرّب تفتحها في أبلكيشن يوتيوب.");
+}
+function showPlErr(m){ const el = $("#pl-err"); el.textContent = m; el.classList.add("show"); }
+
+function startCountdown(){
+  const p = plP(); if (!p) return;
+  const j = nextUnwatchedAfter(p, playing.i);
+  const box = $("#pl-cd");
+  if (j < 0){ $("#pl-cd-q").textContent = "خلّصت البلاي ليست كلها"; box.querySelector(".b").style.display = "none"; box.classList.add("show"); return; }
+  box.querySelector(".b").style.display = "";
+  let left = 6;
+  const tick = () => {
+    $("#pl-cd-q").textContent = `الحلقة ${n(j + 1)} هتشتغل بعد ${n(left)} ثواني`;
+    if (left-- <= 0){ cancelCountdown(); playInApp(j); }
+  };
+  box.dataset.j = j; box.classList.add("show"); tick();
+  clearInterval(cdTimer); cdTimer = setInterval(tick, 1000);
+}
+function cancelCountdown(){ clearInterval(cdTimer); cdTimer = null; $("#pl-cd").classList.remove("show"); }
+
+function updatePlayerMeta(){
+  const p = plP(), v = plV(); if (!p || !v) return;
+  $("#pl-list").textContent = p.title;
+  $("#pl-n").textContent = `الحلقة ${n(playing.i + 1)} من ${n(p.items.length)}`;
+  $("#pl-t").textContent = v.t;
+  const d = !!(p.watched || {})[v.id];
+  const m = $("#pl-mark"); m.classList.toggle("on", d); m.textContent = d ? "✓ اتسمعت" : "علّمها اتسمعت";
+  $("#pl-prev").disabled = playing.i <= 0;
+  $("#pl-next").disabled = playing.i >= p.items.length - 1;
+}
+
+function closePlayer(){
+  trackPos();
+  try { YTP && YTP.pauseVideo && YTP.pauseVideo(); } catch(e) {}
+  clearInterval(posTimer); cancelCountdown(); keepAwake(false);
+  $("#pl").classList.remove("open"); document.body.classList.remove("locked");
+  playing = null; firstRender = true; render();
+}
+
+/* Keep the screen on while the player is open */
+function setAwake(on){ const b = $("#pl-awake"); b.classList.toggle("on", on); b.textContent = on ? "☀ الشاشة منوّرة" : "الشاشة ممكن تقفل"; }
+async function keepAwake(on){
+  if (!on || !S.keepAwake){
+    try { if (wakeLock) await wakeLock.release(); } catch(e) {}
+    wakeLock = null; if (wakeVideo) wakeVideo.pause(); setAwake(false); return;
+  }
+  if ("wakeLock" in navigator){
+    try {
+      if (!wakeLock || wakeLock.released){
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => { if (!$("#pl").classList.contains("open")) setAwake(false); });
+      }
+      setAwake(true); return;
+    } catch(e) {}
+  }
+  if (!wakeVideo){
+    wakeVideo = document.createElement("video");
+    wakeVideo.setAttribute("playsinline", ""); wakeVideo.setAttribute("muted", "");
+    wakeVideo.muted = true; wakeVideo.loop = true; wakeVideo.src = WAKE_MP4;
+    wakeVideo.style.cssText = "position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0";
+    document.body.appendChild(wakeVideo);
+  }
+  wakeVideo.play().then(() => setAwake(true), () => setAwake(false));
+}
+
+function renderModeSeg(){ document.querySelectorAll("#seg-mode button").forEach(b => b.classList.toggle("on", b.dataset.m === S.playMode)); }
 
 function toggleWatched(id){
   const p = active(); p.watched = p.watched || {};
@@ -538,7 +740,7 @@ function render(){
       <span style="min-width:0">
         <div class="k">${isCur ? "كمّل من هنا" : "الحلقة الجاية"}</div>
         <div class="t">${esc(v.t)}</div>
-        <div class="n">الحلقة ${n(ni + 1)} من ${n(total)}</div>
+        <div class="n">الحلقة ${n(ni + 1)} من ${n(total)}${(p.pos || {})[v.id] ? ` · كمّل من ${fmtTime(p.pos[v.id])}` : ""}</div>
       </span>
       <span class="play">${ICON_PLAY}</span>
     </button>`;
@@ -563,7 +765,7 @@ function render(){
           <span class="num">${n(i + 1)}</span>
           <img loading="lazy" src="${thumb(v.id)}" alt="">
           <span class="meta"><span class="title">${esc(v.t)}</span>
-          <span class="sub">${cur ? '<span class="here">انت هنا · </span>' : ""}${fmtDate(v.d)}</span></span>
+          <span class="sub">${cur ? '<span class="here">انت هنا · </span>' : ""}${!d && (p.pos || {})[v.id] ? `<span class="resume">وقفت عند ${fmtTime(p.pos[v.id])} · </span>` : ""}${fmtDate(v.d)}</span></span>
         </button>
         <button class="chk" data-act="watched" data-id="${esc(v.id)}" aria-pressed="${d}" aria-label="${d ? "شيل علامة اتسمعت" : "علّم إنها اتسمعت"}"><span>${ICON_CHECK}</span></button>
       </li>`;
@@ -631,6 +833,8 @@ function openSettings(){
   $("#set-key").value = S.apiKey;
   $("#sw-app").classList.toggle("on", S.openInApp); $("#sw-app").setAttribute("aria-checked", S.openInApp);
   $("#sw-ask").classList.toggle("on", S.askOnReturn); $("#sw-ask").setAttribute("aria-checked", S.askOnReturn);
+  for (const k of ["autoNext", "keepAwake"]){ const el = $("#sw-" + k); el.classList.toggle("on", !!S[k]); el.setAttribute("aria-checked", !!S[k]); }
+  renderModeSeg();
   $("#imp").style.display = "none";
   renderThemes();
   openSheet("#sh-set");
@@ -763,6 +967,15 @@ document.addEventListener("click", async e => {
       if (ok){ toast("المفتاح شغال"); render(); }
       break;
     }
+    case "mode": S.playMode = b.dataset.m; save(); renderModeSeg(); break;
+    case "tg": { const k = b.dataset.k; S[k] = !S[k]; save(); b.classList.toggle("on", S[k]); b.setAttribute("aria-checked", S[k]); break; }
+    case "pl-close": closePlayer(); break;
+    case "pl-prev": if (playing && playing.i > 0){ trackPos(); playInApp(playing.i - 1); } break;
+    case "pl-next": { const p = plP(); if (p && playing.i < p.items.length - 1){ trackPos(); playInApp(playing.i + 1); } break; }
+    case "pl-mark": { const p = plP(), v = plV(); if (p && v){ toggleWatched(v.id); updatePlayerMeta(); } break; }
+    case "pl-go": { const j = +$("#pl-cd").dataset.j; cancelCountdown(); playInApp(j); break; }
+    case "pl-stay": cancelCountdown(); break;
+    case "pl-yt": { const i = playing.i; let t = 0; try { t = YTP.getCurrentTime(); } catch(e) {} closePlayer(); openYouTube(i, t); break; }
     case "toggle-app": S.openInApp = !S.openInApp; save(); b.classList.toggle("on", S.openInApp); b.setAttribute("aria-checked", S.openInApp); break;
     case "toggle-ask": S.askOnReturn = !S.askOnReturn; if (!S.askOnReturn) S.ask = null; save(); b.classList.toggle("on", S.askOnReturn); b.setAttribute("aria-checked", S.askOnReturn); renderAsk(); break;
     case "ask-yes": { const p = active(); if (p && S.ask){ p.watched = p.watched || {}; p.watched[S.ask.vid] = Date.now(); } S.ask = null; save(); render(); toast("علّمتها"); break; }
@@ -776,7 +989,8 @@ document.addEventListener("click", async e => {
 $("#add-form").addEventListener("submit", e => { e.preventDefault(); doSearch(); });
 
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) return;
+  if (document.hidden){ if (playing) trackPos(); return; }
+  if (playing){ keepAwake(true); return; }
   S = load(); renderAsk();
   const p = active();
   if (p && Date.now() - (p.fetchedAt || 0) > STALE_MS) refresh(true);
