@@ -169,6 +169,16 @@ textarea.fld{min-height:90px;font-size:12px}
 .th-sw b{position:absolute;top:9px;inset-inline-end:8px;width:44%;height:6px;border-radius:9px;opacity:.85}
 .th-sw u{position:absolute;top:21px;inset-inline-end:8px;width:28%;height:6px;border-radius:9px;opacity:.5}
 
+/* Account & sync */
+.acct-st{font-size:14px;margin:6px 0 10px}
+.acct-st.ok{color:var(--done)} .acct-st.warn{color:var(--danger)}
+.acct-row{display:flex;gap:8px}.acct-row .btn{flex:1}
+.acct-em{display:none;margin-top:10px}.acct-em.show{display:block}
+.acct-em .fld{margin-bottom:8px}
+.gbtn{background:var(--surface);color:var(--text);border:1px solid var(--line)}
+.has-warn{position:relative}
+.has-warn::after{content:"";position:absolute;top:8px;inset-inline-end:8px;width:9px;height:9px;border-radius:50%;background:var(--danger)}
+
 /* In-app player */
 .pl{position:fixed;inset:0;z-index:25;background:var(--bg);display:none;flex-direction:column;overflow-y:auto;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 .pl.open{display:flex}
@@ -232,7 +242,7 @@ textarea.fld{min-height:90px;font-size:12px}
     <button class="ibtn" id="btn-refresh" data-act="refresh" data-i18n-al="refresh">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
     </button>
-    <button class="ibtn" data-act="settings" data-i18n-al="settings">
+    <button class="ibtn" id="btn-set" data-act="settings" data-i18n-al="settings">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
   </div>
@@ -289,6 +299,9 @@ textarea.fld{min-height:90px;font-size:12px}
       <button data-act="set-lang" data-l="en">English</button>
     </div>
 
+    <div class="sec" data-i18n="acctSec"></div>
+    <div id="acct"></div>
+
     <div class="sec" data-i18n="keySec"></div>
     <input class="fld" id="set-key" placeholder="AIza..." autocomplete="off" autocapitalize="off" spellcheck="false">
     <button class="btn wide" data-act="save-key" data-i18n="saveKey"></button>
@@ -321,7 +334,7 @@ textarea.fld{min-height:90px;font-size:12px}
     </div>
 
     <div class="sec" data-i18n="backupSec"></div>
-    <div class="hint" style="margin:0 0 8px" data-i18n="backupHint"></div>
+    <div class="hint" style="margin:0 0 8px" data-i18n="backupHint2"></div>
     <div style="display:flex;gap:8px">
       <button class="btn ghost" style="flex:1" data-act="export" data-i18n="copyBackup"></button>
       <button class="btn ghost" style="flex:1" data-act="import-show" data-i18n="restore"></button>
@@ -409,7 +422,7 @@ function load(){
   return defaults();
 }
 let S = load();
-function save(){ try { localStorage.setItem(LS, JSON.stringify(S)); } catch(e) { toast(t("saveFail")); } }
+function save(skipSync){ if (!skipSync) trackChanges(); try { localStorage.setItem(LS, JSON.stringify(S)); } catch(e) { toast(t("saveFail")); } }
 
 let toastT;
 function toast(msg, ms = 2600){
@@ -418,7 +431,7 @@ function toast(msg, ms = 2600){
 }
 
 /* ---------------- Language ---------------- */
-const I18N = { ar:{"app": "حلقاتي", "aPlaylists": "الـPlaylists", "refresh": "حدّث الحلقات", "settings": "الإعدادات", "yesDone": "أيوه، خلّصتها", "notYet": "لسه", "myLists": "الـPlaylists بتاعتي", "add": "+ أضف", "addTitle": "أضف قناة أو Playlist", "addPh": "youtube.com/@channel أو لينك الـPlaylist", "search": "دوّر", "addHint": "ينفع تحط لينك القناة، أو اسمها بعد @، أو لينك Playlist معيّنة.", "close": "اقفل", "keySec": "مفتاح YouTube API", "saveKey": "احفظ المفتاح", "lookSec": "شكل الأبلكيشن", "playSec": "التشغيل", "playWhere": "مكان تشغيل الحلقة", "modeIn": "جوّه حلقاتي", "modeYt": "أبلكيشن يوتيوب", "modeHint": "جوّه حلقاتي: بيعلّم الحلقة لوحده ويكمّل اللي بعدها. يوتيوب: بيشتغل والشاشة مقفولة، ومن غير إعلانات بالبريميوم.", "cont": "تشغيل مستمر", "contHint": "لما الحلقة تخلص جوّه حلقاتي، يكمّل اللي بعدها لوحده.", "awake": "خلّي الشاشة منوّرة", "awakeHint": "طول ما المشغّل مفتوح، الموبايل مش هيقفل الشاشة لوحده.", "ytApp": "افتح في أبلكيشن يوتيوب", "ytAppHint": "لما التشغيل في يوتيوب. لو قفلتها، الحلقة هتفتح في المتصفح.", "askRet": "اسألني لما أرجع", "askRetHint": "لما ترجع من يوتيوب، يسألك إذا كنت خلّصت الحلقة.", "backupSec": "نسخة احتياطية للتقدّم", "backupHint": "التقدّم محفوظ على الموبايل ده بس. انسخه واحتفظ بيه في Notes لو حبيت.", "copyBackup": "انسخ النسخة", "restore": "استرجع", "pastePh": "الصق النسخة هنا", "restoreProg": "استرجع التقدّم", "back": "رجوع", "tapHint": "لو الحلقة واقفة، دوس على الفيديو ▶", "contLabel": "<b>تشغيل مستمر</b><br><span class=\"s\">لما الحلقة تخلص، يكمّل اللي بعدها لوحده. لو مش متعلّم، بيقف بعد الحلقة دي.</span>", "prev": "السابقة", "next": "اللي بعدها", "markIt": "علّمها اتسمعت", "marked": "✓ اتسمعت", "playNext": "شغّل الجاية", "stay": "خليني هنا", "openYt": "افتح الحلقة في أبلكيشن يوتيوب", "saveFail": "مقدرتش أحفظ على الموبايل.", "noKey": "حط مفتاح الـAPI الأول من الإعدادات.", "offline": "مفيش إنترنت، أو الاتصال وقع.", "errRef": "المفتاح مقفول على موقع تاني. راجع الـWebsite restrictions في Google Cloud.", "errKey": "مفتاح الـAPI مش صحيح. راجعه من الإعدادات.", "errQuota": "الحصة اليومية بتاعة المفتاح خلصت. جرّب تاني بكرة.", "errApi": "YouTube Data API v3 مش متفعّل في المشروع بتاعك على Google Cloud.", "errPl": "الـPlaylist دي مش موجودة أو مش عامة.", "errYt": "حصلت مشكلة في الاتصال بيوتيوب.", "noChannel": "ملقتش القناة دي. جرّب تحط لينك القناة كامل.", "newEps": "نزلت {n} حلقة جديدة", "upToDate": "كله محدّث", "ytNotOpen": "لو يوتيوب ما فتحش، اقفل «افتح في أبلكيشن يوتيوب» من الإعدادات.", "ytLoadFail": "مقدرتش أحمّل مشغّل يوتيوب. اتأكد من النت.", "embedBlocked": "صاحب القناة مانع تشغيل الحلقة دي برّه يوتيوب. افتحها في أبلكيشن يوتيوب من الزرار اللي تحت.", "playFail": "الحلقة دي مش راضية تشتغل. جرّب تفتحها في أبلكيشن يوتيوب.", "allDone": "خلّصت الـPlaylist كلها", "endedNext": "الحلقة خلصت. الجاية: الحلقة {n}", "epOf": "الحلقة {i} من {t}", "awakeOn": "☀ الشاشة منوّرة", "awakeOff": "الشاشة ممكن تقفل", "pct": "{n}٪", "firstTitle": "ضيف أول Playlist", "firstText": "حط لينك القناة، وتختار منها الـPlaylist اللي عايز تتابعها.", "addBtn": "+ أضف قناة أو Playlist", "heard": "سمعت <b>{d}</b> من {t}", "empty": "الـPlaylist دي فاضية.", "contHere": "كمّل من هنا", "nextEp": "الحلقة الجاية", "resumeAt": " · كمّل من {t}", "fAll": "الكل", "fLeft": "الباقي ({n})", "fDone": "سمعتها ({n})", "youHere": "انت هنا · ", "stoppedAt": "وقفت عند {t} · ", "unmark": "الغي علامة اتسمعت", "markAria": "علّم إنها اتسمعت", "noneMarked": "لسه ما علّمتش على حلقات.", "noneLeft": "مفيش حلقات باقية.", "welcome": "أهلاً بيك في حلقاتي", "needKey": "أول حاجة محتاج مفتاح YouTube API، وده ببلاش.", "k1": "افتح console.cloud.google.com واعمل مشروع جديد.", "k2": "فعّل <b>YouTube Data API v3</b> من الـLibrary.", "k3": "من Credentials اعمل <b>API key</b> وانسخه.", "saveCont": "احفظ وكمّل", "askQ": "خلّصت الحلقة {n}؟ {t}", "noLists": "لسه مفيش Playlists.", "ofN": "{d} من {t}", "del": "احذف", "sure": "متأكد؟", "typeLink": "اكتب لينك القناة أو الـPlaylist.", "searching": "بدوّر...", "fetching": "بجيب الحلقات...", "added": "اتضافت", "channel": "القناة", "nPl": "{n} Playlist", "pickPl": "اختار الـPlaylist", "nEps": "{n} حلقة", "have": " · عندك", "allVids": "كل فيديوهات القناة", "allVidsOf": "كل فيديوهات {c}", "sorted": "مرتبة من القديم للجديد", "noPub": "القناة دي مفيهاش Playlists عامة.", "pasteKey": "الصق المفتاح الأول.", "copied": "اتنسخت. الصقها في Notes.", "copyBox": "انسخ النص من الخانة.", "badBackup": "النص ده مش نسخة صحيحة.", "restored": "رجّعت التقدّم", "testingKey": "بجرّب المفتاح...", "keyOk": "المفتاح شغال", "markedToast": "علّمتها"}, en:{"app": "Halaqati", "aPlaylists": "Playlists", "refresh": "Refresh episodes", "settings": "Settings", "yesDone": "Yes, finished", "notYet": "Not yet", "myLists": "My playlists", "add": "+ Add", "addTitle": "Add a channel or playlist", "addPh": "youtube.com/@channel or a playlist link", "search": "Search", "addHint": "Paste a channel link, its @handle, or a playlist link.", "close": "Close", "keySec": "YouTube API key", "saveKey": "Save key", "lookSec": "Appearance", "playSec": "Playback", "playWhere": "Where episodes play", "modeIn": "Inside Halaqati", "modeYt": "YouTube app", "modeHint": "Inside Halaqati: marks episodes and plays the next one by itself. YouTube: keeps playing with the screen locked, ad-free with Premium.", "cont": "Continuous play", "contHint": "When an episode ends inside Halaqati, the next one plays by itself.", "awake": "Keep screen on", "awakeHint": "While the player is open, the phone won't lock the screen by itself.", "ytApp": "Open in the YouTube app", "ytAppHint": "When playing in YouTube. If off, episodes open in the browser.", "askRet": "Ask me when I come back", "askRetHint": "When you come back from YouTube, it asks if you finished the episode.", "backupSec": "Progress backup", "backupHint": "Progress is saved on this phone only. Copy it and keep it in Notes if you like.", "copyBackup": "Copy backup", "restore": "Restore", "pastePh": "Paste the backup here", "restoreProg": "Restore progress", "back": "Back", "tapHint": "If the episode is stuck, tap the video ▶", "contLabel": "<b>Continuous play</b><br><span class=\"s\">When an episode ends, the next one plays by itself. If unticked, it stops after this episode.</span>", "prev": "Previous", "next": "Next", "markIt": "Mark as done", "marked": "✓ Done", "playNext": "Play next", "stay": "Stay here", "openYt": "Open this episode in the YouTube app", "saveFail": "Couldn't save on this phone.", "noKey": "Add your API key in Settings first.", "offline": "No internet, or the connection dropped.", "errRef": "The key is restricted to another website. Check Website restrictions in Google Cloud.", "errKey": "The API key isn't valid. Check it in Settings.", "errQuota": "The key's daily quota is used up. Try again tomorrow.", "errApi": "YouTube Data API v3 isn't enabled in your Google Cloud project.", "errPl": "This playlist doesn't exist or isn't public.", "errYt": "Something went wrong talking to YouTube.", "noChannel": "Couldn't find that channel. Try the full channel link.", "newEps": "{n} new episodes", "upToDate": "All up to date", "ytNotOpen": "If YouTube didn't open, turn off \"Open in the YouTube app\" in Settings.", "ytLoadFail": "Couldn't load the YouTube player. Check your connection.", "embedBlocked": "The channel blocks this episode outside YouTube. Open it in the YouTube app with the button below.", "playFail": "This episode won't play. Try opening it in the YouTube app.", "allDone": "You finished the whole playlist", "endedNext": "Episode finished. Next: episode {n}", "epOf": "Episode {i} of {t}", "awakeOn": "☀ Screen stays on", "awakeOff": "Screen may lock", "pct": "{n}%", "firstTitle": "Add your first playlist", "firstText": "Paste a channel link, then pick the playlist you want to follow.", "addBtn": "+ Add a channel or playlist", "heard": "Watched <b>{d}</b> of {t}", "empty": "This playlist is empty.", "contHere": "Continue here", "nextEp": "Next episode", "resumeAt": " · resume at {t}", "fAll": "All", "fLeft": "Left ({n})", "fDone": "Watched ({n})", "youHere": "You're here · ", "stoppedAt": "Stopped at {t} · ", "unmark": "Unmark", "markAria": "Mark as watched", "noneMarked": "No episodes marked yet.", "noneLeft": "No episodes left.", "welcome": "Welcome to Halaqati", "needKey": "First you need a YouTube API key. It's free.", "k1": "Open console.cloud.google.com and create a project.", "k2": "Enable <b>YouTube Data API v3</b> from the Library.", "k3": "In Credentials, create an <b>API key</b> and copy it.", "saveCont": "Save and continue", "askQ": "Did you finish episode {n}? {t}", "noLists": "No playlists yet.", "ofN": "{d} of {t}", "del": "Delete", "sure": "Sure?", "typeLink": "Enter a channel or playlist link.", "searching": "Searching...", "fetching": "Loading episodes...", "added": "Added", "channel": "Channel", "nPl": "{n} playlists", "pickPl": "Pick a playlist", "nEps": "{n} episodes", "have": " · added", "allVids": "All channel videos", "allVidsOf": "All videos · {c}", "sorted": "Oldest to newest", "noPub": "This channel has no public playlists.", "pasteKey": "Paste the key first.", "copied": "Copied. Paste it in Notes.", "copyBox": "Copy the text from the box.", "badBackup": "That text isn't a valid backup.", "restored": "Progress restored", "testingKey": "Checking key...", "keyOk": "Key works", "markedToast": "Marked"} };
+const I18N = { ar:{"app": "حلقاتي", "aPlaylists": "الـPlaylists", "refresh": "حدّث الحلقات", "settings": "الإعدادات", "yesDone": "أيوه، خلّصتها", "notYet": "لسه", "myLists": "الـPlaylists بتاعتي", "add": "+ أضف", "addTitle": "أضف قناة أو Playlist", "addPh": "youtube.com/@channel أو لينك الـPlaylist", "search": "دوّر", "addHint": "ينفع تحط لينك القناة، أو اسمها بعد @، أو لينك Playlist معيّنة.", "close": "اقفل", "keySec": "مفتاح YouTube API", "saveKey": "احفظ المفتاح", "lookSec": "شكل الأبلكيشن", "playSec": "التشغيل", "playWhere": "مكان تشغيل الحلقة", "modeIn": "جوّه حلقاتي", "modeYt": "أبلكيشن يوتيوب", "modeHint": "جوّه حلقاتي: بيعلّم الحلقة لوحده ويكمّل اللي بعدها. يوتيوب: بيشتغل والشاشة مقفولة، ومن غير إعلانات بالبريميوم.", "cont": "تشغيل مستمر", "contHint": "لما الحلقة تخلص جوّه حلقاتي، يكمّل اللي بعدها لوحده.", "awake": "خلّي الشاشة منوّرة", "awakeHint": "طول ما المشغّل مفتوح، الموبايل مش هيقفل الشاشة لوحده.", "ytApp": "افتح في أبلكيشن يوتيوب", "ytAppHint": "لما التشغيل في يوتيوب. لو قفلتها، الحلقة هتفتح في المتصفح.", "askRet": "اسألني لما أرجع", "askRetHint": "لما ترجع من يوتيوب، يسألك إذا كنت خلّصت الحلقة.", "backupSec": "نسخة احتياطية للتقدّم", "backupHint": "التقدّم محفوظ على الموبايل ده بس. انسخه واحتفظ بيه في Notes لو حبيت.", "copyBackup": "انسخ النسخة", "restore": "استرجع", "pastePh": "الصق النسخة هنا", "restoreProg": "استرجع التقدّم", "back": "رجوع", "tapHint": "لو الحلقة واقفة، دوس على الفيديو ▶", "contLabel": "<b>تشغيل مستمر</b><br><span class=\"s\">لما الحلقة تخلص، يكمّل اللي بعدها لوحده. لو مش متعلّم، بيقف بعد الحلقة دي.</span>", "prev": "السابقة", "next": "اللي بعدها", "markIt": "علّمها اتسمعت", "marked": "✓ اتسمعت", "playNext": "شغّل الجاية", "stay": "خليني هنا", "openYt": "افتح الحلقة في أبلكيشن يوتيوب", "saveFail": "مقدرتش أحفظ على الموبايل.", "noKey": "حط مفتاح الـAPI الأول من الإعدادات.", "offline": "مفيش إنترنت، أو الاتصال وقع.", "errRef": "المفتاح مقفول على موقع تاني. راجع الـWebsite restrictions في Google Cloud.", "errKey": "مفتاح الـAPI مش صحيح. راجعه من الإعدادات.", "errQuota": "الحصة اليومية بتاعة المفتاح خلصت. جرّب تاني بكرة.", "errApi": "YouTube Data API v3 مش متفعّل في المشروع بتاعك على Google Cloud.", "errPl": "الـPlaylist دي مش موجودة أو مش عامة.", "errYt": "حصلت مشكلة في الاتصال بيوتيوب.", "noChannel": "ملقتش القناة دي. جرّب تحط لينك القناة كامل.", "newEps": "نزلت {n} حلقة جديدة", "upToDate": "كله محدّث", "ytNotOpen": "لو يوتيوب ما فتحش، اقفل «افتح في أبلكيشن يوتيوب» من الإعدادات.", "ytLoadFail": "مقدرتش أحمّل مشغّل يوتيوب. اتأكد من النت.", "embedBlocked": "صاحب القناة مانع تشغيل الحلقة دي برّه يوتيوب. افتحها في أبلكيشن يوتيوب من الزرار اللي تحت.", "playFail": "الحلقة دي مش راضية تشتغل. جرّب تفتحها في أبلكيشن يوتيوب.", "allDone": "خلّصت الـPlaylist كلها", "endedNext": "الحلقة خلصت. الجاية: الحلقة {n}", "epOf": "الحلقة {i} من {t}", "awakeOn": "☀ الشاشة منوّرة", "awakeOff": "الشاشة ممكن تقفل", "pct": "{n}٪", "firstTitle": "ضيف أول Playlist", "firstText": "حط لينك القناة، وتختار منها الـPlaylist اللي عايز تتابعها.", "addBtn": "+ أضف قناة أو Playlist", "heard": "سمعت <b>{d}</b> من {t}", "empty": "الـPlaylist دي فاضية.", "contHere": "كمّل من هنا", "nextEp": "الحلقة الجاية", "resumeAt": " · كمّل من {t}", "fAll": "الكل", "fLeft": "الباقي ({n})", "fDone": "سمعتها ({n})", "youHere": "انت هنا · ", "stoppedAt": "وقفت عند {t} · ", "unmark": "الغي علامة اتسمعت", "markAria": "علّم إنها اتسمعت", "noneMarked": "لسه ما علّمتش على حلقات.", "noneLeft": "مفيش حلقات باقية.", "welcome": "أهلاً بيك في حلقاتي", "needKey": "أول حاجة محتاج مفتاح YouTube API، وده ببلاش.", "k1": "افتح console.cloud.google.com واعمل مشروع جديد.", "k2": "فعّل <b>YouTube Data API v3</b> من الـLibrary.", "k3": "من Credentials اعمل <b>API key</b> وانسخه.", "saveCont": "احفظ وكمّل", "askQ": "خلّصت الحلقة {n}؟ {t}", "noLists": "لسه مفيش Playlists.", "ofN": "{d} من {t}", "del": "احذف", "sure": "متأكد؟", "typeLink": "اكتب لينك القناة أو الـPlaylist.", "searching": "بدوّر...", "fetching": "بجيب الحلقات...", "added": "اتضافت", "channel": "القناة", "nPl": "{n} Playlist", "pickPl": "اختار الـPlaylist", "nEps": "{n} حلقة", "have": " · عندك", "allVids": "كل فيديوهات القناة", "allVidsOf": "كل فيديوهات {c}", "sorted": "مرتبة من القديم للجديد", "noPub": "القناة دي مفيهاش Playlists عامة.", "pasteKey": "الصق المفتاح الأول.", "copied": "اتنسخت. الصقها في Notes.", "copyBox": "انسخ النص من الخانة.", "badBackup": "النص ده مش نسخة صحيحة.", "restored": "رجّعت التقدّم", "testingKey": "بجرّب المفتاح...", "keyOk": "المفتاح شغال", "markedToast": "علّمتها", "acctSec": "الحساب والمزامنة", "acctHint": "سجّل دخول عشان التقدّم يتزامن على كل أجهزتك.", "gSignIn": "سجّل دخول بجوجل", "orEmail": "أو بالإيميل وكلمة السر", "emailPh": "الإيميل", "passPh": "كلمة السر", "signIn": "دخول", "signUp": "حساب جديد", "signOut": "اخرج", "signedAs": "داخل بـ {e}", "syncOk": "✓ متزامن", "syncing": "بيزامن...", "syncOffline": "مفيش نت. هيزامن لوحده لما النت يرجع.", "syncQuota": "المزامنة واقفة: الحصة المجانية لليوم خلصت. هترجع لوحدها بكرة، والتقدّم محفوظ على الجهاز.", "syncErr": "المزامنة فيها مشكلة. جرّب تخرج وتدخل تاني.", "quotaToast": "المزامنة وقفت النهارده لأن الحصة المجانية خلصت.", "popupFail": "تسجيل الدخول بجوجل ما اشتغلش هنا. جرّب الإيميل وكلمة السر.", "authBad": "الإيميل أو كلمة السر غلط.", "authExists": "الإيميل ده عليه حساب بالفعل. دوس \"دخول\".", "authWeak": "كلمة السر لازم ٦ حروف على الأقل.", "authEmail": "الإيميل مش صحيح.", "authNet": "مفيش إنترنت.", "authFail": "مقدرتش أسجّل الدخول. جرّب تاني.", "fbLoadFail": "مقدرتش أحمّل خدمة المزامنة. اتأكد من النت.", "signedOut": "خرجت. التقدّم لسه محفوظ على الجهاز ده.", "welcomeSync": "اتسجّل الدخول. بزامن التقدّم...", "backupHint2": "نسخة يدوية تحتفظ بيها في Notes لو حبيت."}, en:{"app": "Halaqati", "aPlaylists": "Playlists", "refresh": "Refresh episodes", "settings": "Settings", "yesDone": "Yes, finished", "notYet": "Not yet", "myLists": "My playlists", "add": "+ Add", "addTitle": "Add a channel or playlist", "addPh": "youtube.com/@channel or a playlist link", "search": "Search", "addHint": "Paste a channel link, its @handle, or a playlist link.", "close": "Close", "keySec": "YouTube API key", "saveKey": "Save key", "lookSec": "Appearance", "playSec": "Playback", "playWhere": "Where episodes play", "modeIn": "Inside Halaqati", "modeYt": "YouTube app", "modeHint": "Inside Halaqati: marks episodes and plays the next one by itself. YouTube: keeps playing with the screen locked, ad-free with Premium.", "cont": "Continuous play", "contHint": "When an episode ends inside Halaqati, the next one plays by itself.", "awake": "Keep screen on", "awakeHint": "While the player is open, the phone won't lock the screen by itself.", "ytApp": "Open in the YouTube app", "ytAppHint": "When playing in YouTube. If off, episodes open in the browser.", "askRet": "Ask me when I come back", "askRetHint": "When you come back from YouTube, it asks if you finished the episode.", "backupSec": "Progress backup", "backupHint": "Progress is saved on this phone only. Copy it and keep it in Notes if you like.", "copyBackup": "Copy backup", "restore": "Restore", "pastePh": "Paste the backup here", "restoreProg": "Restore progress", "back": "Back", "tapHint": "If the episode is stuck, tap the video ▶", "contLabel": "<b>Continuous play</b><br><span class=\"s\">When an episode ends, the next one plays by itself. If unticked, it stops after this episode.</span>", "prev": "Previous", "next": "Next", "markIt": "Mark as done", "marked": "✓ Done", "playNext": "Play next", "stay": "Stay here", "openYt": "Open this episode in the YouTube app", "saveFail": "Couldn't save on this phone.", "noKey": "Add your API key in Settings first.", "offline": "No internet, or the connection dropped.", "errRef": "The key is restricted to another website. Check Website restrictions in Google Cloud.", "errKey": "The API key isn't valid. Check it in Settings.", "errQuota": "The key's daily quota is used up. Try again tomorrow.", "errApi": "YouTube Data API v3 isn't enabled in your Google Cloud project.", "errPl": "This playlist doesn't exist or isn't public.", "errYt": "Something went wrong talking to YouTube.", "noChannel": "Couldn't find that channel. Try the full channel link.", "newEps": "{n} new episodes", "upToDate": "All up to date", "ytNotOpen": "If YouTube didn't open, turn off \"Open in the YouTube app\" in Settings.", "ytLoadFail": "Couldn't load the YouTube player. Check your connection.", "embedBlocked": "The channel blocks this episode outside YouTube. Open it in the YouTube app with the button below.", "playFail": "This episode won't play. Try opening it in the YouTube app.", "allDone": "You finished the whole playlist", "endedNext": "Episode finished. Next: episode {n}", "epOf": "Episode {i} of {t}", "awakeOn": "☀ Screen stays on", "awakeOff": "Screen may lock", "pct": "{n}%", "firstTitle": "Add your first playlist", "firstText": "Paste a channel link, then pick the playlist you want to follow.", "addBtn": "+ Add a channel or playlist", "heard": "Watched <b>{d}</b> of {t}", "empty": "This playlist is empty.", "contHere": "Continue here", "nextEp": "Next episode", "resumeAt": " · resume at {t}", "fAll": "All", "fLeft": "Left ({n})", "fDone": "Watched ({n})", "youHere": "You're here · ", "stoppedAt": "Stopped at {t} · ", "unmark": "Unmark", "markAria": "Mark as watched", "noneMarked": "No episodes marked yet.", "noneLeft": "No episodes left.", "welcome": "Welcome to Halaqati", "needKey": "First you need a YouTube API key. It's free.", "k1": "Open console.cloud.google.com and create a project.", "k2": "Enable <b>YouTube Data API v3</b> from the Library.", "k3": "In Credentials, create an <b>API key</b> and copy it.", "saveCont": "Save and continue", "askQ": "Did you finish episode {n}? {t}", "noLists": "No playlists yet.", "ofN": "{d} of {t}", "del": "Delete", "sure": "Sure?", "typeLink": "Enter a channel or playlist link.", "searching": "Searching...", "fetching": "Loading episodes...", "added": "Added", "channel": "Channel", "nPl": "{n} playlists", "pickPl": "Pick a playlist", "nEps": "{n} episodes", "have": " · added", "allVids": "All channel videos", "allVidsOf": "All videos · {c}", "sorted": "Oldest to newest", "noPub": "This channel has no public playlists.", "pasteKey": "Paste the key first.", "copied": "Copied. Paste it in Notes.", "copyBox": "Copy the text from the box.", "badBackup": "That text isn't a valid backup.", "restored": "Progress restored", "testingKey": "Checking key...", "keyOk": "Key works", "markedToast": "Marked", "acctSec": "Account & sync", "acctHint": "Sign in to sync your progress across all your devices.", "gSignIn": "Sign in with Google", "orEmail": "Or with email and password", "emailPh": "Email", "passPh": "Password", "signIn": "Sign in", "signUp": "Create account", "signOut": "Sign out", "signedAs": "Signed in as {e}", "syncOk": "✓ Synced", "syncing": "Syncing...", "syncOffline": "Offline. It will sync when you are back online.", "syncQuota": "Sync paused: today's free quota is used up. It resumes tomorrow; progress is kept on this device.", "syncErr": "Sync problem. Try signing out and in again.", "quotaToast": "Sync stopped for today: the free quota is used up.", "popupFail": "Google sign-in didn't work here. Try email and password.", "authBad": "Wrong email or password.", "authExists": "That email already has an account. Tap \"Sign in\".", "authWeak": "Password must be at least 6 characters.", "authEmail": "That email isn't valid.", "authNet": "No internet connection.", "authFail": "Couldn't sign in. Try again.", "fbLoadFail": "Couldn't load sync. Check your connection.", "signedOut": "Signed out. Progress stays on this device.", "welcomeSync": "Signed in. Syncing your progress...", "backupHint2": "A manual copy you can keep in Notes if you like."} };
 const t = (k, v) => { let s = (I18N[S.lang] || I18N.ar)[k] ?? I18N.ar[k] ?? k; if (v) for (const [a, b] of Object.entries(v)) s = s.split("{" + a + "}").join(b); return s; };
 const loc = () => S.lang === "en" ? "en-US" : "ar-EG";
 let nf = null, nfLang = null;
@@ -434,6 +447,236 @@ function applyLang(){
   $("#btn-lang").textContent = S.lang === "en" ? "ع" : "E";
   document.querySelectorAll("#seg-lang button").forEach(b => b.classList.toggle("on", b.dataset.l === (S.lang || "ar")));
   document.title = t("app");
+}
+
+
+/* ---------------- Cloud sync (Firebase) ----------------
+   users/{uid}/playlists/{playlistId}: progress only (watched, pos, current, title...).
+   users/{uid}/meta/settings: playlist order.
+   Episode lists are not stored: every device fetches them from YouTube.
+   Conflicts: the newer change wins, per playlist (updatedAt = local change time). */
+const FB_CFG = { apiKey:"AIzaSyAyevCuy8bCGNjL1RxHfsbCejflITNVdkA", authDomain:"halaqati-518016.firebaseapp.com", projectId:"halaqati-518016", storageBucket:"halaqati-518016.firebasestorage.app", messagingSenderId:"278772475048", appId:"1:278772475048:web:51841a5d7d1032654d8e9d" };
+const FBU = "https://www.gstatic.com/firebasejs/10.12.2/";
+let FB = null, fbLoading = null, fbUser = null, syncState = "off", unsubs = [], pushTimers = {}, syncReady = false, quotaToastDay = "";
+const sigA = {}, sigB = {}; let sigOrder = null;
+const sigMain = p => JSON.stringify([p.watched || {}, p.current || null, p.title || ""]);
+const sigPos = p => JSON.stringify(p.pos || {});
+
+function initSigs(){ for (const [id, p] of Object.entries(S.playlists)){ sigA[id] = sigMain(p); sigB[id] = sigPos(p); } sigOrder = JSON.stringify(S.order); }
+
+// Called on every save: stamps changed playlists and queues them for upload.
+function trackChanges(){
+  const now = Date.now();
+  for (const [id, p] of Object.entries(S.playlists)){
+    const a = sigMain(p), b = sigPos(p);
+    if (a !== sigA[id]){ sigA[id] = a; sigB[id] = b; p.mtime = now; queuePush(id, 2000); }
+    else if (b !== sigB[id]){ sigB[id] = b; p.mtime = now; queuePush(id, 30000); }
+  }
+  for (const id of Object.keys(sigA)) if (!S.playlists[id]){ delete sigA[id]; delete sigB[id]; S.deleted = S.deleted || {}; S.deleted[id] = now; queuePush(id, 1000); }
+  const o = JSON.stringify(S.order);
+  if (o !== sigOrder){ sigOrder = o; S.orderMtime = now; queuePush("__meta", 2000); }
+}
+
+function queuePush(id, delay){
+  if (!fbUser || !syncReady) return;
+  const cur = pushTimers[id];
+  if (cur && cur.at <= Date.now() + delay) return;       // an earlier push is already planned
+  if (cur) clearTimeout(cur.h);
+  pushTimers[id] = { at:Date.now() + delay, h:setTimeout(() => { delete pushTimers[id]; pushOne(id); }, delay) };
+}
+function flushPushes(){ for (const id of Object.keys(pushTimers)){ clearTimeout(pushTimers[id].h); delete pushTimers[id]; pushOne(id); } }
+
+async function pushOne(id){
+  if (!fbUser || !FB) return;
+  const { fs, db } = FB, uid = fbUser.uid;
+  try {
+    setSync("syncing");
+    if (id === "__meta"){
+      await fs.setDoc(fs.doc(db, "users", uid, "meta", "settings"), { order:S.order, updatedAt:S.orderMtime || Date.now() });
+    } else {
+      const ref = fs.doc(db, "users", uid, "playlists", id), p = S.playlists[id];
+      if (!p){ await fs.deleteDoc(ref); S.syncedIds = (S.syncedIds || []).filter(x => x !== id); if (S.deleted) delete S.deleted[id]; }
+      else {
+        if (!p.mtime) p.mtime = Date.now();
+        await fs.setDoc(ref, { title:p.title || "", channel:p.channel || "", pic:p.pic || "", watched:p.watched || {}, pos:p.pos || {}, current:p.current || null, updatedAt:p.mtime });
+        if (!(S.syncedIds || []).includes(id)) S.syncedIds = [...(S.syncedIds || []), id];
+        if (S.deleted) delete S.deleted[id];
+      }
+      save(true);
+    }
+    if (!Object.keys(pushTimers).length) setSync(navigator.onLine ? "ok" : "offline");
+  } catch(e) { onSyncErr(e); }
+}
+
+function onSyncErr(e){
+  const c = (e && e.code) || "";
+  if (c === "resource-exhausted"){
+    setSync("quota");
+    const day = new Date().toDateString();
+    if (quotaToastDay !== day){ quotaToastDay = day; toast(t("quotaToast"), 6000); }
+  } else if (c === "unavailable") setSync("offline");
+  else setSync("error");
+}
+
+function setSync(st){ syncState = st; $("#btn-set").classList.toggle("has-warn", st === "quota" || st === "error"); renderAccount(); }
+
+function loadFB(){
+  if (fbLoading) return fbLoading;
+  fbLoading = (async () => {
+    const [a, au, fs] = await Promise.all([import(FBU + "firebase-app.js"), import(FBU + "firebase-auth.js"), import(FBU + "firebase-firestore.js")]);
+    const app = a.initializeApp(FB_CFG);
+    const auth = au.getAuth(app);
+    let db; try { db = fs.initializeFirestore(app, { localCache:fs.persistentLocalCache() }); } catch(e) { db = fs.getFirestore(app); }
+    FB = { au, fs, auth, db };
+    au.onAuthStateChanged(auth, onUser);
+    return FB;
+  })().catch(e => { fbLoading = null; throw e; });
+  return fbLoading;
+}
+
+function onUser(u){
+  unsubs.forEach(f => f()); unsubs = []; syncReady = false;
+  Object.values(pushTimers).forEach(x => clearTimeout(x.h)); pushTimers = {};
+  fbUser = u;
+  if (!u){ S.signedIn = false; save(true); setSync("off"); return; }
+  if (S.syncUid !== u.uid){ S.syncUid = u.uid; S.syncedIds = []; }
+  S.signedIn = true; save(true);
+  setSync("syncing");
+  const { fs, db } = FB;
+  unsubs.push(fs.onSnapshot(fs.collection(db, "users", u.uid, "playlists"), { includeMetadataChanges:true }, snap => {
+    applyRemote(snap);
+    syncReady = true;
+    if (!snap.metadata.fromCache && !snap.metadata.hasPendingWrites && !Object.keys(pushTimers).length) setSync("ok");
+    else if (snap.metadata.fromCache && !navigator.onLine) setSync("offline");
+  }, onSyncErr));
+  unsubs.push(fs.onSnapshot(fs.doc(db, "users", u.uid, "meta", "settings"), d => applyMeta(d.exists() ? d.data() : null, d.metadata.fromCache), onSyncErr));
+}
+
+function applyRemote(snap){
+  const fromCache = snap.metadata.fromCache;
+  const remote = {}; snap.forEach(d => remote[d.id] = d.data());
+  const known = new Set(S.syncedIds || []);
+  let changed = false; const toFetch = [], toPush = [];
+  for (const [id, r] of Object.entries(remote)){
+    let p = S.playlists[id];
+    const ru = r.updatedAt || 0;
+    if (!p && S.deleted && (S.deleted[id] || 0) > ru){ toPush.push(id); continue; }   // deleted here while offline
+    if (!p){
+      p = S.playlists[id] = { id, title:r.title || "", channel:r.channel || "", pic:r.pic || "", items:[], watched:r.watched || {}, pos:r.pos || {}, current:r.current || null, mtime:ru, fetchedAt:0 };
+      if (!S.order.includes(id)) S.order.push(id);
+      toFetch.push(id); changed = true;
+    } else if (ru > (p.mtime || 0)){
+      p.watched = r.watched || {}; p.pos = r.pos || {}; p.current = r.current || null; p.mtime = ru;
+      if (r.title) p.title = r.title;
+      changed = true;
+    } else if ((p.mtime || 0) > ru) toPush.push(id);
+    sigA[id] = sigMain(p); sigB[id] = sigPos(p);
+    known.add(id);
+  }
+  if (!fromCache){
+    for (const id of Object.keys(S.playlists)){
+      if (remote[id]) continue;
+      if (known.has(id)){
+        // Deleted on another device.
+        delete sigA[id]; delete sigB[id]; delete S.playlists[id];
+        S.order = S.order.filter(x => x !== id); known.delete(id);
+        if (S.activeId === id) S.activeId = S.order.find(x => S.playlists[x]) || null;
+        changed = true;
+      } else toPush.push(id);   // only on this device so far: upload it
+    }
+    S.syncedIds = [...known];
+  }
+  if (!S.activeId || !S.playlists[S.activeId]){ const f = S.order.find(x => S.playlists[x]); if (f){ S.activeId = f; changed = true; } }
+  sigOrder = JSON.stringify(S.order);
+  save(true);
+  syncReady = true;
+  toPush.forEach(id => queuePush(id, 800));
+  if (changed){ render(); if (playing) updatePlayerMeta(); if ($("#sh-lists").classList.contains("open")) renderLists(); }
+  hydrate(toFetch);
+}
+
+function applyMeta(r, fromCache){
+  if (r && (r.updatedAt || 0) > (S.orderMtime || 0)){
+    const seen = new Set(r.order || []);
+    S.order = [...(r.order || []), ...S.order.filter(x => !seen.has(x))];
+    S.orderMtime = r.updatedAt; sigOrder = JSON.stringify(S.order);
+    save(true); render();
+  } else if (!fromCache && (!r || (S.orderMtime || 0) > (r.updatedAt || 0)) && S.order.length){
+    if (!S.orderMtime) S.orderMtime = Date.now();
+    syncReady = true; queuePush("__meta", 1500);
+  }
+}
+
+// Playlists that came from another device need their episode list from YouTube.
+let hydrating = false;
+async function hydrate(ids){
+  if (!ids.length || hydrating) return;
+  hydrating = true;
+  try {
+    for (const id of ids){
+      const p = S.playlists[id]; if (!p || p.items.length) continue;
+      try {
+        const d = await fetchPlaylist(id);
+        const q = S.playlists[id]; if (!q) continue;
+        q.items = d.items; q.channel = q.channel || d.channel; q.pic = q.pic || d.pic; if (!q.title) q.title = d.title; q.fetchedAt = Date.now();
+        sigA[id] = sigMain(q); save(true); render();
+      } catch(e) {}
+    }
+  } finally { hydrating = false; }
+}
+
+/* Account UI */
+function renderAccount(){
+  const el = $("#acct"); if (!el) return;
+  if (fbUser){
+    const st = { ok:["ok", t("syncOk")], syncing:["", t("syncing")], offline:["", t("syncOffline")], quota:["warn", t("syncQuota")], error:["warn", t("syncErr")] }[syncState] || ["", t("syncing")];
+    el.innerHTML = `<div>${esc(t("signedAs", { e:fbUser.email || fbUser.displayName || "" }))}</div>
+      <div class="acct-st ${st[0]}">${esc(st[1])}</div>
+      <button class="btn ghost wide" data-act="sign-out">${t("signOut")}</button>`;
+    return;
+  }
+  if (el.querySelector("#em-email")) { el.querySelector(".acct-msg").textContent = el.querySelector(".acct-msg").textContent; return; }
+  el.innerHTML = `<div class="hint" style="margin:0 0 10px">${t("acctHint")}</div>
+    <button class="btn wide gbtn" data-act="sign-google">
+      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+      ${t("gSignIn")}</button>
+    <button class="btn ghost wide" data-act="show-email">${t("orEmail")}</button>
+    <div class="acct-em" id="acct-em">
+      <input class="fld" id="em-email" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="${t("emailPh")}">
+      <input class="fld" id="em-pass" type="password" autocomplete="current-password" placeholder="${t("passPh")}">
+      <div class="acct-row"><button class="btn" data-act="sign-email">${t("signIn")}</button><button class="btn ghost" data-act="sign-up">${t("signUp")}</button></div>
+    </div>
+    <div class="err acct-msg"></div>`;
+}
+function acctMsg(m){ const e = document.querySelector("#acct .acct-msg"); if (e) e.textContent = m; else toast(m, 4000); }
+function authMsg(e){
+  const c = (e && e.code) || "";
+  if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return t("authBad");
+  if (/email-already-in-use/.test(c)) return t("authExists");
+  if (/weak-password/.test(c)) return t("authWeak");
+  if (/invalid-email|missing-email/.test(c)) return t("authEmail");
+  if (/network-request-failed/.test(c)) return t("authNet");
+  if (/popup|operation-not-supported|web-storage|cancelled/.test(c)) return t("popupFail");
+  return t("authFail");
+}
+async function withFB(){ try { return await loadFB(); } catch(e) { acctMsg(t("fbLoadFail")); return null; } }
+async function signGoogle(){
+  const fb = await withFB(); if (!fb) return;
+  try { await fb.au.signInWithPopup(fb.auth, new fb.au.GoogleAuthProvider()); toast(t("welcomeSync")); }
+  catch(e) { acctMsg(authMsg(e)); if (!/cancelled-popup-request/.test(e.code || "")) $("#acct-em") && $("#acct-em").classList.add("show"); }
+}
+async function signEmail(create){
+  const em = ($("#em-email").value || "").trim(), pw = $("#em-pass").value || "";
+  const fb = await withFB(); if (!fb) return;
+  try {
+    if (create) await fb.au.createUserWithEmailAndPassword(fb.auth, em, pw);
+    else await fb.au.signInWithEmailAndPassword(fb.auth, em, pw);
+    toast(t("welcomeSync"));
+  } catch(e) { acctMsg(authMsg(e)); }
+}
+async function signOutNow(){
+  flushPushes();
+  try { await FB.au.signOut(FB.auth); toast(t("signedOut")); } catch(e) {}
 }
 
 /* ---------------- YouTube API ---------------- */
@@ -921,6 +1164,7 @@ function openSettings(){
   renderModeSeg();
   $("#imp").style.display = "none";
   renderThemes();
+  const a = $("#acct"); if (a) a.innerHTML = ""; renderAccount();
   openSheet("#sh-set");
 }
 
@@ -1054,6 +1298,11 @@ document.addEventListener("click", async e => {
     case "mode": S.playMode = b.dataset.m; save(); renderModeSeg(); break;
     case "lang": S.lang = S.lang === "en" ? "ar" : "en"; save(); relang(); break;
     case "set-lang": S.lang = b.dataset.l; save(); relang(); break;
+    case "sign-google": signGoogle(); break;
+    case "show-email": $("#acct-em").classList.toggle("show"); break;
+    case "sign-email": signEmail(false); break;
+    case "sign-up": signEmail(true); break;
+    case "sign-out": signOutNow(); break;
     case "tg": { const k = b.dataset.k; S[k] = !S[k]; save(); b.classList.toggle("on", S[k]); b.setAttribute("aria-checked", S[k]); break; }
     case "pl-close": closePlayer(); break;
     case "pl-prev": if (playing && playing.i > 0){ trackPos(); jumpTo(playing.i - 1); } break;
@@ -1081,23 +1330,27 @@ document.addEventListener("click", async e => {
 $("#add-form").addEventListener("submit", e => { e.preventDefault(); doSearch(); });
 
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden){ if (playing) trackPos(); return; }
+  if (document.hidden){ if (playing) trackPos(); if (fbUser) flushPushes(); return; }
   if (playing){ keepAwake(true); return; }
-  S = load(); renderAsk();
+  S = load(); initSigs(); renderAsk();
   const p = active();
   if (p && Date.now() - (p.fetchedAt || 0) > STALE_MS) refresh(true);
 });
 
 function relang(){
   applyLang(); render();
-  if ($("#sh-set").classList.contains("open")) renderThemes();
+  if ($("#sh-set").classList.contains("open")){ renderThemes(); $("#acct").innerHTML = ""; renderAccount(); }
   if ($("#sh-lists").classList.contains("open")) renderLists();
   if (playing){ updatePlayerMeta(); setAwake($("#pl-awake").classList.contains("on")); }
 }
 
 applyTheme(S.theme);
+initSigs();
 applyLang();
 render();
+if (S.signedIn) loadFB().catch(() => {});
+window.addEventListener("online", () => { if (fbUser) setSync(Object.keys(pushTimers).length ? "syncing" : "ok"); });
+window.addEventListener("pagehide", () => { if (fbUser) flushPushes(); });
 { const p = active(); if (p && Date.now() - (p.fetchedAt || 0) > STALE_MS) refresh(true); }
 
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
